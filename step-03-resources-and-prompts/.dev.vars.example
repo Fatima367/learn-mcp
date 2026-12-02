@@ -1,0 +1,6 @@
+# Copy this file to .dev.vars for local development.
+# Never commit .dev.vars (only .dev.vars.example goes in the repo).
+
+# No secrets are needed for step 01 (no auth, no upstream API).
+# Add future secrets here, e.g.:
+# UPSTREAM_API_KEY=sk_live_example
