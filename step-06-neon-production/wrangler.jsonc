@@ -1,0 +1,49 @@
+{
+	"name": "learn-mcp-step-06",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-08-22",
+	"compatibility_flags": [
+		"nodejs_compat"
+	],
+	// Auth database (Better Auth tables). Replace database_id with the value
+	// printed by `npx wrangler d1 create learn-mcp-step-06-neon-production`. Do NOT reuse
+	// step 5's database: each step keeps its own data.
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "learn-mcp-step-06-neon-production",
+			"database_id": "ebb9893f-ac94-4163-b8b5-ae5172183e71",
+			"migrations_dir": "migrations"
+		}
+	],
+	// Hyperdrive in front of the step-06 PRODUCTION Neon branch, as the
+	// app_connector role (read/write rows, no BYPASSRLS, no schema changes).
+	// Replace id with the value printed by
+	// `npx wrangler hyperdrive create learn-mcp-step-06 --connection-string=...`
+	// using the DIRECT (non-pooled) connection string. The Worker never uses the
+	// owner role. Locally, the dev branch's connector string is set in .dev.vars.
+	"hyperdrive": [
+		{
+			"binding": "HYPERDRIVE",
+			"id": "cb7c9e4e3a594dc3ab05bc8fdffe185d",
+			// Used only by `wrangler dev` and tests, never deployed. Point it at
+			// your local Postgres or the dev branch. Placeholder, not a secret.
+			"localConnectionString": "postgres://postgres:postgres@localhost:5432/learn_mcp_local"
+		}
+	],
+	// Public URLs. BETTER_AUTH_URL is this Worker's base URL. MCP_RESOURCE is
+	// the audience every access token must carry. Both must be the deployed
+	// URL: MCP clients read them from the discovery metadata, so a localhost
+	// value here makes every connection fail. Local `wrangler dev` overrides
+	// these with http://localhost:8787 (see the dev section of the step).
+	"vars": {
+		"BETTER_AUTH_URL": "https://learn-mcp-step-06.fatimafs.workers.dev",
+		"MCP_RESOURCE": "https://learn-mcp-step-06.fatimafs.workers.dev/mcp"
+	},
+	"kv_namespaces": [
+		{
+			"binding": "NOTES",
+			"id": "697234e1b642462fb75ec0e3eeb637e4",
+		}
+	]
+}
