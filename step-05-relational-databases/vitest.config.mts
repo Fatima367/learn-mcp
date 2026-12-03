@@ -1,0 +1,29 @@
+import { defineConfig } from "vitest/config";
+import { cloudflareTest, readD1Migrations } from "@cloudflare/vitest-plugin";
+
+// The tests run against the real D1 schema, so apply the same migration files
+// that production uses. Read at config time; applied in test/apply-migrations.ts.
+const migrations = await readD1Migrations("./migrations");
+
+export default defineConfig({
+  plugins: [
+    cloudflareTest({
+      wrangler: { configPath: "./wrangler.jsonc" },
+      miniflare: {
+        bindings: {
+          // BETTER_AUTH_SECRET is a secret, so it is never in wrangler.jsonc.
+          // Tests get a throwaway value; production reads the Worker secret.
+          BETTER_AUTH_SECRET: "test-only-secret-never-used-in-production-000000",
+          // SELF serves the Worker at https://example.com, so the discovery
+          // metadata must name that origin rather than the deployed one.
+          BETTER_AUTH_URL: "https://example.com",
+          MCP_RESOURCE: "https://example.com/mcp",
+          TEST_MIGRATIONS: migrations,
+        },
+      },
+    }),
+  ],
+  test: {
+    setupFiles: ["./test/apply-migrations.ts"],
+  },
+});
