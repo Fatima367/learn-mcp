@@ -149,7 +149,30 @@ The ten questions are `monthly_revenue`, `top_products`, `top_customers`, `categ
 - **Database role.** The connection string uses the Neon owner role, which can write. The tools only read, but the database does not enforce that. A read-only role for the tools is an open item.
 - **Secrets.** `DATABASE_URL` is a Wrangler secret in production and sits in `.dev.vars` locally, which git ignores. The migration runner prints only the host name. I never printed or stored the connection string in this repo.
 - **Error messages.** When the database fails, the tool says the database cannot be reached. The real error is logged as JSON with the message only. The connection string is not logged.
-- **Connection encryption.** The connection string should use `sslmode=verify-full`, so the server's certificate is checked. `require` would work, but `pg` plans to change what it means in a later major version.
+- **Connection encryption.** The connection string should use `sslmode=verify-full`, so the server's certificate is checked. `require` would work, but `pg` plans to change what it means in a later major version. The migration runner warned about it.
+
+## Creating the Neon branch
+
+The migrations, the seed and the deployed Worker must all use the same branch, so I made one branch for this step and pointed everything at it.
+
+1. Open the [Neon console](https://console.neon.tech), sign in, open the project, and find **Branches** in the left sidebar.
+2. Click **New Branch** (or **Create Branch**).
+3. Set **Branch name** to `step-05-demo` and **Parent branch** to `main`. If Neon asks which parent to use, it is `main`.
+4. Click **Create Branch**. The project now shows two branches: `main` (the original) and `step-05-demo` (the new one).
+5. Click **Connect** at the top of the console. In the **Connect to your branch** dialog, set **Branch** to `step-05-demo` — not `main` — plus the available compute, the `neondb` database and the default role. Copy the connection string. It comes out as `postgresql://username:password@ep-example.neon.tech/neondb?sslmode=require`, change the last part to `sslmode=verify-full` before saving it, so the server's certificate is checked (see the security review below).
+6. Save it in `.dev.vars` or password manager (Bitwarden or 1Password) as "Neon step-05-demo", with the username, the password and the full string in the notes.
+
+A new branch starts from its parent's state at the time it is created, so `step-05-demo` is a copy of `main`, not an empty database. That is fine: I applied the migrations and the seed to it, which is what made it this step's database.
+
+Then all three operations used that one string:
+
+| Operation | Branch |
+| --- | --- |
+| `npm run db:migrate` | `step-05-demo` |
+| `npm run db:seed` | `step-05-demo` |
+| The `DATABASE_URL` secret for the deployed Worker | `step-05-demo` |
+
+The string contains the database password, so it never goes into Git, into a commit, or into a chat.
 
 ## How to run it
 

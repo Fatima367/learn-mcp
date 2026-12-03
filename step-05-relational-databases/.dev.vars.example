@@ -16,6 +16,6 @@ BETTER_AUTH_URL=http://localhost:8787
 MCP_RESOURCE=http://localhost:8787/mcp
 
 # Neon Postgres connection string for the dev branch. Placeholder only.
-# Examplu URL: postgres://USER:PASSWORD@HOST/DBNAME?sslmode=verify-full
+# Example URL: postgres://USER:PASSWORD@HOST/DBNAME?sslmode=verify-full
 
 DATABASE_URL=postgres://USER:PASSWORD@HOST/DBNAME?sslmode=verify-full
