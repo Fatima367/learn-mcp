@@ -1,0 +1,67 @@
+{
+	"name": "learn-mcp-step-07",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-08-22",
+	"compatibility_flags": [
+		"nodejs_compat"
+	],
+	// Auth database (Better Auth tables). Create it with
+	// `npx wrangler d1 create learn-mcp-step-07-neon-production` and paste the
+	// printed database_id here. Do NOT reuse step 6's database: each step keeps
+	// its own data so earlier steps stay gradeable.
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "learn-mcp-step-07-multi-tenancy",
+			"database_id": "d61735fc-86ec-410b-b8bc-74eda53f01be",
+			"migrations_dir": "migrations"
+		}
+	],
+	// Hyperdrive in front of the step-07 PRODUCTION Neon branch (branch `step-07`,
+	// created from step-06's branch), as the app_connector role (read/write rows,
+	// no BYPASSRLS, no schema changes). Create it with
+	// `npx wrangler hyperdrive create learn-mcp-step-07 --connection-string=...`
+	// using the DIRECT (non-pooled) connection string, and paste the printed id
+	// here. The Worker never uses the owner role. Locally, the dev branch's
+	// connector string is set in .dev.vars.
+	//
+	// The id below MUST belong to the Hyperdrive for the shared `step-07` branch
+	// (its `database` is the shared neondb, its `user` is app_connector). Verify
+	// before deploying with `npx wrangler hyperdrive get <id>`: if it names
+	// `learn-mcp-step-07-tenant-b` or database `acme_tenants`, every tool call —
+	// list_orders included — is reading the enterprise database instead, and the
+	// company settings tools fail with "not available on this server".
+	//
+	// ENTERPRISE tenants get their own config in this same array, one entry per
+	// tenants row with tier 'enterprise', named after its database_binding:
+	//   { "binding": "HYPERDRIVE_ACME", "id": "<from wrangler hyperdrive create>" }
+	// The tenant router (src/db.ts) reaches a company's own Neon database only
+	// through that entry; if it is missing, the company's calls fail closed with
+	// a clear message instead of falling back to the shared database.
+	"hyperdrive": [
+		{
+			"binding": "HYPERDRIVE",
+			"id": "f2158d0e98aa4b27bec591d52c4f87d0",
+			// Used only by `wrangler dev` and tests, never deployed. Point it at
+			// your local Postgres or the dev branch. Placeholder, not a secret.
+			"localConnectionString": "postgres://postgres:postgres@localhost:5432/learn_mcp_local"
+		}
+	],
+	// Public URLs. BETTER_AUTH_URL is this Worker's base URL. MCP_RESOURCE is
+	// the audience every access token must carry. Both must be the deployed
+	// URL: MCP clients read them from the discovery metadata, so a localhost
+	// value here makes every connection fail. Local `wrangler dev` overrides
+	// these with http://localhost:8787 (see the dev section of the step).
+	"vars": {
+		"BETTER_AUTH_URL": "https://learn-mcp-step-07.fatimafs.workers.dev",
+		"MCP_RESOURCE": "https://learn-mcp-step-07.fatimafs.workers.dev/mcp"
+	},
+	// Step 07's own notes namespace (step 6 keeps 697234e1b642462fb75ec0e3eeb637e4).
+	// Create it with `npx wrangler kv:namespace create NOTES` and paste the id.
+	"kv_namespaces": [
+		{
+			"binding": "NOTES",
+			"id": "697234e1b642462fb75ec0e3eeb637e4",
+		}
+	]
+}
