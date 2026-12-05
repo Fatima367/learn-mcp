@@ -1,0 +1,43 @@
+{
+  "name": "learn-mcp-step-08",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "wrangler types && tsc",
+    "test": "vitest run",
+    "db:migrate": "node --env-file=.dev.vars db/migrate.mjs",
+    "db:migrate:tenants": "node --env-file=.dev.vars db/migrate-tenants.mjs",
+    "db:seed": "node --env-file=.dev.vars db/seed-company.mjs",
+    "test:role": "node --env-file=.dev.vars --test db/tests/connector-role.test.mjs",
+    "test:matrix": "node --import tsx --test db/tests/matrix.test.ts",
+    "plant": "node db/tests/plants/plant.mjs",
+    "test:queries": "node --import tsx --test db/tests/query-bypass.test.ts",
+    "embed": "node --env-file=.dev.vars --env-file-if-exists=.env.embed --import tsx db/embed-policies.ts",
+    "eval:retrieval": "node --env-file-if-exists=.env.embed --import tsx evals/run-retrieval.ts",
+    "test:policy-db": "node --env-file=.dev.vars --env-file-if-exists=.env.embed --import tsx --test db/tests/policy-search.test.ts"
+  },
+  "dependencies": {
+    "@better-auth/cimd": "1.7.29",
+    "@better-auth/mcp": "1.7.29",
+    "@better-auth/oauth-provider": "1.7.29",
+    "@better-auth/sso": "^1.7.29",
+    "@modelcontextprotocol/server": "2.0.0",
+    "better-auth": "1.7.29",
+    "kysely": "0.29.9",
+    "kysely-d1": "0.4.0",
+    "pg": "^8.23.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.10.1",
+    "@types/node": "^26.6.11",
+    "@types/pg": "^8.23.1",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^4.1.0",
+    "wrangler": "^4.169.0"
+  }
+}
