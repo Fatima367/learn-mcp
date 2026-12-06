@@ -1,0 +1,14 @@
+[
+  { "id": "bl-1", "company": "brightline-supply", "question": "Can a sales rep give a discount above 10% on an order?", "expect": { "document": "discounts", "line": 3 } },
+  { "id": "bl-2", "company": "brightline-supply", "question": "How long does a customer have to return an unopened product?", "expect": { "document": "returns", "line": 2 } },
+  { "id": "bl-3", "company": "brightline-supply", "question": "How many days does a customer have to pay an invoice?", "expect": { "document": "credit-terms", "line": 3 } },
+  { "id": "bl-4", "company": "brightline-supply", "question": "What happens if an invoice is more than 60 days overdue?", "expect": { "document": "credit-terms", "line": 5 } },
+  { "id": "bl-5", "company": "brightline-supply", "question": "Can a made-to-order product be refunded?", "expect": { "document": "returns", "line": 5 } },
+  { "id": "bl-6", "company": "brightline-supply", "question": "Do you sell anything for keeping vaccines cold?", "expect": "abstain" },
+  { "id": "cf-1", "company": "cedar-ridge-foods", "question": "Can a sales rep give a 12% discount on an order?", "expect": { "document": "discounts", "line": 2 } },
+  { "id": "cf-2", "company": "cedar-ridge-foods", "question": "Can chilled products be returned after they are delivered?", "expect": { "document": "returns", "line": 3 } },
+  { "id": "cf-3", "company": "cedar-ridge-foods", "question": "How many days do customers have to pay after the invoice date?", "expect": { "document": "credit-terms", "line": 3 } },
+  { "id": "cf-4", "company": "cedar-ridge-foods", "question": "When does an overdue invoice stop new deliveries?", "expect": { "document": "credit-terms", "line": 5 } },
+  { "id": "cf-5", "company": "cedar-ridge-foods", "question": "Can an unopened ambient product be returned within 14 days of delivery?", "expect": { "document": "returns", "line": 2 } },
+  { "id": "cf-6", "company": "cedar-ridge-foods", "question": "Do you offer a discount on cloud software subscriptions?", "expect": "abstain" }
+]

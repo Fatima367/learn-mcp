@@ -1,0 +1,51 @@
+# Copy this file to .dev.vars for local development.
+# Never commit .dev.vars (only .dev.vars.example goes in the repo).
+
+# Better Auth signing secret: at least 32 characters of random data.
+# Generate one with:
+#   node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
+# In production set it with `npx wrangler secret put BETTER_AUTH_SECRET`.
+BETTER_AUTH_SECRET=replace-with-32-plus-random-characters
+
+# Local development only. These override the production URLs in wrangler.jsonc,
+# so `wrangler dev` advertises http://localhost:8787 to local clients.
+
+BETTER_AUTH_URL=http://localhost:8787
+MCP_RESOURCE=http://localhost:8787/mcp
+
+# OWNER role, dev branch. Used ONLY by migrations and seeds (npm run db:migrate,
+# npm run db:seed). The Worker never reads this. Placeholder only.
+
+DATABASE_URL=postgres://OWNER_USER:OWNER_PASSWORD@DEV_HOST/DBNAME?sslmode=verify-full
+
+
+# npx wrangler hyperdrive create learn-mcp-step-06 --connection-string='<direct, non-pooled connector string, production>'
+# NON-POOLED-DATABASE_URL=
+
+# CONNECTOR role, dev branch. This is what local `wrangler dev` uses through
+# Hyperdrive, so local runs obey the same row-level security as production.
+# Set the Hyperdrive local variable named in the Hyperdrive local-development
+# docs (CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE). Placeholder only.
+
+# CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE=postgres://app_connector:CONNECTOR_PASSWORD@DEV_HOST/DBNAME?sslmode=verify-full
+
+
+# ENTERPRISE tenant databases (prompt 4): owner-role, direct URLs, read only by
+# `npm run db:migrate:tenants` (its `-- --list` flag connects to nothing).
+# One BINDING=URL pair per tenants row with tier='enterprise', where BINDING is
+# that row's database_binding. Keep the list in step with the D1 tenants table.
+
+# TENANT_DATABASE_URLS=HYPERDRIVE_ACME=postgres://OWNER_USER:OWNER_PASSWORD@ACME_HOST/DBNAME?sslmode=verify-full
+
+
+# --- Step 08: search by meaning -----------------------------------------------
+# Connector role, local dev branch: the search tests (npm run test:policy-db)
+# and the tools use it through the same row-level security as production.
+# Placeholder only.
+# POLICY_CONNECTOR_URL=postgres://app_connector:CONNECTOR_PASSWORD@DEV_HOST/DBNAME?sslmode=verify-full
+
+# The Workers AI token and account ID are NOT in this file. The embed script
+# (npm run embed) and the real-model eval read them from .env.embed, a
+# git-ignored file the Worker never sees. Name them WORKERS_AI_API_TOKEN and
+# CLOUDFLARE_ACCOUNT_ID there, not CLOUDFLARE_API_TOKEN (Wrangler reads that one
+# for deploys). See NOTES.md, step 2.

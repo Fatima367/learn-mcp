@@ -1,0 +1,54 @@
+{
+	"name": "learn-mcp-step-09",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-12-04",
+	// Auth database (Better Auth tables). Create it with
+	// `npx wrangler d1 create learn-mcp-step-09-neon-production` and paste the
+	// printed database_id here. Do NOT reuse step 7's database: each step keeps
+	// its own data so earlier steps stay gradeable.
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "learn-mcp-step-09-generative-ui-mcp-apps",
+			"database_id": "12d32178-677f-4a9f-a45f-f35163dfe6a3",
+			"migrations_dir": "migrations"
+		}
+	],
+	// Workers AI. The embeddings model (@cf/baai/bge-m3, 1,024 dimensions) is
+	// called through this binding. Local `wrangler dev` runs the model remotely,
+	// so it needs `wrangler login`; the tests never call it (EMBEDDER=test).
+	"ai": {
+		"binding": "AI"
+	},
+	// Hyperdrive in front of the step-09 PRODUCTION Neon branch (branch `step-09`,
+	// created from step-07's branch), as the app_connector role. Create it with
+	// `npx wrangler hyperdrive create learn-mcp-step-09 --connection-string=...`
+	// using the DIRECT (non-pooled) connection string, and paste the printed id
+	// here. The Worker never uses the owner role.
+	//
+	// ENTERPRISE tenants get one entry per tenants row with tier 'enterprise',
+	// named after its database_binding (see step 7 and TENANCY.md).
+	"hyperdrive": [
+		{
+			"binding": "HYPERDRIVE",
+			"id": "0037a60ebef44f66a8a22892fbc91ef9",
+			// Used only by `wrangler dev` and tests, never deployed. Placeholder, not a secret.
+			"localConnectionString": "postgres://postgres:postgres@localhost:5432/learn_mcp_local"
+		}
+	],
+	// Public URLs. BETTER_AUTH_URL is this Worker's base URL. MCP_RESOURCE is
+	// the audience every access token must carry. Both must be the deployed URL.
+	// Local `wrangler dev` overrides these with http://localhost:8787.
+	"vars": {
+		"BETTER_AUTH_URL": "https://learn-mcp-step-09.fatimafs.workers.dev",
+		"MCP_RESOURCE": "https://learn-mcp-step-09.fatimafs.workers.dev/mcp"
+	},
+	// Step 08's own notes namespace. Create it with
+	// `npx wrangler kv:namespace create NOTES` and paste the id.
+	"kv_namespaces": [
+		{
+			"binding": "NOTES",
+			"id": "0f573024de4a47b78b14cdf8e75c5338"
+		}
+	]
+}

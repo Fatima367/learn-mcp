@@ -1,0 +1,35 @@
+{
+	// The TEST config (remote bindings off). Same as wrangler.jsonc, without the
+	// `ai` binding: the Cloudflare test pool treats an AI binding as remote-only
+	// and would start a remote session, which needs a Cloudflare login. Tests use
+	// the deterministic test embedder (EMBEDDER=test in vitest.config.mts), so
+	// they never call the model. Keep the other bindings in step with wrangler.jsonc.
+	"name": "learn-mcp-step-09",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-12-04",
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "learn-mcp-step-09-neon-production",
+			"database_id": "REPLACE_WITH_D1_DATABASE_ID",
+			"migrations_dir": "migrations"
+		}
+	],
+	"hyperdrive": [
+		{
+			"binding": "HYPERDRIVE",
+			"id": "REPLACE_WITH_HYPERDRIVE_CONFIG_ID",
+			"localConnectionString": "postgres://postgres:postgres@localhost:5432/learn_mcp_local"
+		}
+	],
+	"vars": {
+		"BETTER_AUTH_URL": "https://learn-mcp-step-09.fatimafs.workers.dev",
+		"MCP_RESOURCE": "https://learn-mcp-step-09.fatimafs.workers.dev/mcp"
+	},
+	"kv_namespaces": [
+		{
+			"binding": "NOTES",
+			"id": "REPLACE_WITH_KV_NAMESPACE_ID"
+		}
+	]
+}
