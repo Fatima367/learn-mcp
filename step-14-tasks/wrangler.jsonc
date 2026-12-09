@@ -1,0 +1,110 @@
+{
+	"name": "learn-mcp-step-14",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-12-04",
+	// Auth database (Better Auth tables). Create it with
+	// `npx wrangler d1 create learn-mcp-step-14-neon-production` and paste the
+	// printed database_id here. Do NOT reuse step 7's database: each step keeps
+	// its own data so earlier steps stay gradeable.
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "learn-mcp-step-12-queues",
+			"database_id": "af58a9d1-e9ef-4bcf-9f6f-5b8a5afb1b97",
+			"migrations_dir": "migrations"
+		}
+	],
+	// Workers AI. The embeddings model (@cf/baai/bge-m3, 1,024 dimensions) is
+	// called through this binding. Local `wrangler dev` runs the model remotely,
+	// so it needs `wrangler login`; the tests never call it (EMBEDDER=test).
+	"ai": {
+		"binding": "AI"
+	},
+	// Hyperdrive in front of the step-14 PRODUCTION Neon branch (branch `step-14`,
+	// created from step-07's branch), as the app_connector role. Create it with
+	// `npx wrangler hyperdrive create learn-mcp-step-14 --connection-string=...`
+	// using the DIRECT (non-pooled) connection string, and paste the printed id
+	// here. The Worker never uses the owner role.
+	//
+	// ENTERPRISE tenants get one entry per tenants row with tier 'enterprise',
+	// named after its database_binding (see step 7 and TENANCY.md).
+	"hyperdrive": [
+		{
+			"binding": "HYPERDRIVE",
+			"id": "18708a7e84184853b6126ff60e255ad1",
+			// Used only by `wrangler dev` and tests, never deployed. Placeholder, not a secret.
+			"localConnectionString": "postgres://postgres:postgres@localhost:5432/learn_mcp_local"
+		}
+	],
+	// Public URLs. BETTER_AUTH_URL is this Worker's base URL. MCP_RESOURCE is
+	// the audience every access token must carry. Both must be the deployed URL.
+	// Local `wrangler dev` overrides these with http://localhost:8787.
+	"vars": {
+		"BETTER_AUTH_URL": "https://learn-mcp-step-14.fatimafs.workers.dev",
+		"MCP_RESOURCE": "https://learn-mcp-step-14.fatimafs.workers.dev/mcp"
+	},
+	// Step 08's own notes namespace. Create it with
+	// `npx wrangler kv:namespace create NOTES` and paste the id.
+	"kv_namespaces": [
+		{
+			"binding": "NOTES",
+			"id": "0f573024de4a47b78b14cdf8e75c5338"
+		}
+	],
+	// Durable Objects: one UserState object per signed-in user (name:
+	// org:<orgId>:user:<userId>). It holds the user's draft order and a write
+	// rate-limit counter. The class is SQLite-backed (new_sqlite_classes).
+	"durable_objects": {
+		"bindings": [
+			{
+				"name": "USER_STATE",
+				"class_name": "UserState"
+			}
+		]
+	},
+	"migrations": [
+		{
+			"tag": "v1",
+			"new_sqlite_classes": [
+				"UserState"
+			]
+		}
+	],
+	// Queues: bulk order imports. The producer sends batches of up to 50 rows;
+	// the consumers process them. The DLQ gets messages that ran out of retries,
+	// and this Worker consumes it too, so its rows are marked failed and the
+	// import still finishes. Names carry the step number, so later steps that copy
+	// this config never take this step's messages.
+	"queues": {
+		"producers": [
+			{
+				"binding": "ORDER_IMPORTS",
+				"queue": "learn-mcp-step-14-order-imports"
+			}
+		],
+		"consumers": [
+			{
+				"queue": "learn-mcp-step-14-order-imports",
+				"max_batch_size": 5,
+				"max_batch_timeout": 5,
+				"max_retries": 3,
+				"dead_letter_queue": "learn-mcp-step-14-order-imports-dlq",
+				"max_concurrency": 2
+			},
+			{
+				"queue": "learn-mcp-step-14-order-imports-dlq",
+				"max_batch_size": 10,
+				"max_batch_timeout": 5
+			}
+		]
+	},
+	// Workflows: the sales-report run. One instance per report (its ID is the
+	// report ID). Name carries the step number, so later steps never share runs.
+	"workflows": [
+		{
+			"name": "learn-mcp-step-13-sales-report",
+			"binding": "SALES_REPORT",
+			"class_name": "SalesReportWorkflow"
+		}
+	]
+}

@@ -1,0 +1,11 @@
+order_number,customer_email,order_date,product_name,quantity
+IMP-2026-0001,ali.raza@karachifoods.pk,2026-11-02,Desk Lamp LED,2
+IMP-2026-0002,bilal.ahmed@ahmedhardware.pk,2026-11-03,Ballpoint Pen (box of 10),5
+IMP-2026-0003,nobody@example.com,2026-11-03,Desk Lamp LED,1
+IMP-2026-0004,ali.raza@karachifoods.pk,2026-11-04,Unicorn Feather Pack,1
+IMP-2026-0005,bilal.ahmed@ahmedhardware.pk,2026-11-05,A5 Notebook (200 pages),0
+IMP-2026-0006,ali.raza@karachifoods.pk,2026-13-40,Wireless Mouse,1
+IMP-2026-0007,bilal.ahmed@ahmedhardware.pk,2026-11-06,"Stapler Heavy Duty",3
+IMP-2026-0002,ali.raza@karachifoods.pk,2026-11-07,Desk Lamp LED,1
+IMP-2026-0008,ali.raza@karachifoods.pk,2026-11-08,USB-C Charging Cable,abc
+IMP-2026-0009,bilal.ahmed@ahmedhardware.pk,2026-11-09,Whiteboard Marker Set,2
