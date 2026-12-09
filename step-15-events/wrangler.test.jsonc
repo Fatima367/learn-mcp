@@ -1,0 +1,77 @@
+{
+	// The TEST config (remote bindings off). Same as wrangler.jsonc, without the
+	// `ai` binding: the Cloudflare test pool treats an AI binding as remote-only
+	// and would start a remote session, which needs a Cloudflare login. Tests use
+	// the deterministic test embedder (EMBEDDER=test in vitest.config.mts), so
+	// they never call the model. Keep the other bindings in step with wrangler.jsonc.
+	"name": "learn-mcp-step-15",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-12-04",
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "learn-mcp-step-15-neon-production",
+			"database_id": "REPLACE_WITH_D1_DATABASE_ID",
+			"migrations_dir": "migrations"
+		}
+	],
+	"hyperdrive": [
+		{
+			"binding": "HYPERDRIVE",
+			"id": "REPLACE_WITH_HYPERDRIVE_CONFIG_ID",
+			"localConnectionString": "postgres://postgres:postgres@localhost:5432/learn_mcp_local"
+		}
+	],
+	"vars": {
+		"BETTER_AUTH_URL": "https://learn-mcp-step-15.fatimafs.workers.dev",
+		"MCP_RESOURCE": "https://learn-mcp-step-15.fatimafs.workers.dev/mcp"
+	},
+	"kv_namespaces": [
+		{
+			"binding": "NOTES",
+			"id": "REPLACE_WITH_KV_NAMESPACE_ID"
+		}
+	],
+	// Durable Objects: one UserState object per signed-in user (name:
+	// org:<orgId>:user:<userId>). It holds the user's draft order and a write
+	// rate-limit counter. The class is SQLite-backed (new_sqlite_classes).
+	"durable_objects": {
+		"bindings": [
+			{ "name": "COMPANY_EVENTS", "class_name": "CompanyEvents" },{ "name": "USER_STATE", "class_name": "UserState" }]
+	},
+	"migrations": [
+		{ "tag": "v1", "new_sqlite_classes": ["UserState"] },
+		{ "tag": "v2", "new_sqlite_classes": ["CompanyEvents"] }
+	],
+	// Queues: bulk order imports. The producer sends batches of up to 50 rows;
+	// the consumers process them. The DLQ gets messages that ran out of retries,
+	// and this Worker consumes it too, so its rows are marked failed and the
+	// import still finishes. Names carry the step number, so later steps that copy
+	// this config never take this step's messages.
+	"triggers": { "crons": ["* * * * *"] },
+	"queues": {
+		"producers": [
+			{ "binding": "EVENTS", "queue": "learn-mcp-step-15-events" },{ "binding": "ORDER_IMPORTS", "queue": "learn-mcp-step-15-order-imports" }],
+		"consumers": [
+			{ "queue": "learn-mcp-step-15-events", "max_batch_size": 10, "max_batch_timeout": 5, "max_retries": 10 },
+			{
+				"queue": "learn-mcp-step-15-order-imports",
+				"max_batch_size": 5,
+				"max_batch_timeout": 5,
+				"max_retries": 3,
+				"dead_letter_queue": "learn-mcp-step-15-order-imports-dlq",
+				"max_concurrency": 2
+			},
+			{
+				"queue": "learn-mcp-step-15-order-imports-dlq",
+				"max_batch_size": 10,
+				"max_batch_timeout": 5
+			}
+		]
+	},
+	// Workflows: the sales-report run. One instance per report (its ID is the
+	// report ID). Name carries the step number, so later steps never share runs.
+	"workflows": [
+		{ "name": "learn-mcp-step-15-sales-report", "binding": "SALES_REPORT", "class_name": "SalesReportWorkflow" }
+	]
+}
