@@ -1,0 +1,120 @@
+{
+	"name": "learn-mcp-step-17",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-12-04",
+	// Observability: structured logs (the audit line per tool call) and traces are
+	// stored in Cloudflare so they can be searched in the dashboard. Sampling is
+	// 100% because this is a course server with little traffic; lower it in production.
+	"observability": {
+		"enabled": true,
+		"head_sampling_rate": 1,
+		"logs": { "enabled": true, "persist": true, "invocation_logs": true, "head_sampling_rate": 1 },
+		"traces": { "enabled": true, "persist": true, "head_sampling_rate": 1 }
+	},
+	// Auth database (Better Auth tables). Create your own for step 17:
+	// `npx wrangler d1 create learn-mcp-step-17-auth` and paste the printed
+	// database_id here, then run `npx wrangler d1 migrations apply learn-mcp-step-17-auth --remote` (see NOTES.md).
+	// Replace the placeholder below with the id that command prints.
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "learn-mcp-step-12-queues",
+			"database_id": "af58a9d1-e9ef-4bcf-9f6f-5b8a5afb1b97",
+			"migrations_dir": "migrations"
+		}
+	],
+	// Workers AI. The embeddings model (@cf/baai/bge-m3, 1,024 dimensions) is
+	// called through this binding. Local `wrangler dev` runs the model remotely,
+	// so it needs `wrangler login`; the tests never call it (EMBEDDER=test).
+	"ai": {
+		"binding": "AI"
+	},
+	// Hyperdrive in front of the step-17 Neon branch (branch `step-17`,
+	// created from step-16's branch), as the app_connector role. Create it with
+	// `npx wrangler hyperdrive create learn-mcp-step-17 --connection-string=...`
+	// using the DIRECT (non-pooled) connection string, and paste the printed id
+	// here. The Worker never uses the owner role.
+	//
+	// ENTERPRISE tenants get one entry per tenants row with tier 'enterprise',
+	// named after its database_binding (see step 7 and TENANCY.md).
+	"hyperdrive": [
+		{
+			"binding": "HYPERDRIVE",
+			"id": "18708a7e84184853b6126ff60e255ad1",
+			// Used only by `wrangler dev` and tests, never deployed. Placeholder, not a secret.
+			"localConnectionString": "postgres://postgres:postgres@localhost:5432/learn_mcp_local"
+		}
+	],
+	// Public URLs. BETTER_AUTH_URL is this Worker's base URL. MCP_RESOURCE is
+	// the audience every access token must carry. Both must be the deployed URL.
+	// Local `wrangler dev` overrides these with http://localhost:8787.
+	"vars": {
+		"BETTER_AUTH_URL": "https://learn-mcp-step-17.fatimafs.workers.dev",
+		"MCP_RESOURCE": "https://learn-mcp-step-17.fatimafs.workers.dev/mcp"
+	},
+	// Step 08's own notes namespace. Create it with
+	// `npx wrangler kv namespace create NOTES` and paste the id. The id below is
+	// step 15's namespace; replace it so step 17 never reads other steps' keys.
+	"kv_namespaces": [
+		{
+			"binding": "NOTES",
+			"id": "0f573024de4a47b78b14cdf8e75c5338"
+		}
+	],
+	// Durable Objects: one UserState object per signed-in user (name:
+	// org:<orgId>:user:<userId>). It holds the user's draft order and a write
+	// rate-limit counter. The class is SQLite-backed (new_sqlite_classes).
+	"durable_objects": {
+		"bindings": [
+			{ "name": "COMPANY_EVENTS", "class_name": "CompanyEvents" },
+			{
+				"name": "USER_STATE",
+				"class_name": "UserState"
+			}
+		]
+	},
+	"migrations": [
+		{ "tag": "v1", "new_sqlite_classes": ["UserState"] },
+		{ "tag": "v2", "new_sqlite_classes": ["CompanyEvents"] }
+	],
+	// Queues: bulk order imports. The producer sends batches of up to 50 rows;
+	// the consumers process them. The DLQ gets messages that ran out of retries,
+	// and this Worker consumes it too, so its rows are marked failed and the
+	// import still finishes. Names carry the step number, so later steps that copy
+	// this config never take this step's messages.
+	"triggers": { "crons": ["* * * * *"] },
+	"queues": {
+		"producers": [
+			{ "binding": "EVENTS", "queue": "learn-mcp-step-17-events" },
+			{
+				"binding": "ORDER_IMPORTS",
+				"queue": "learn-mcp-step-17-order-imports"
+			}
+		],
+		"consumers": [
+			{ "queue": "learn-mcp-step-17-events", "max_batch_size": 10, "max_batch_timeout": 5, "max_retries": 10 },
+			{
+				"queue": "learn-mcp-step-17-order-imports",
+				"max_batch_size": 5,
+				"max_batch_timeout": 5,
+				"max_retries": 3,
+				"dead_letter_queue": "learn-mcp-step-17-order-imports-dlq",
+				"max_concurrency": 2
+			},
+			{
+				"queue": "learn-mcp-step-17-order-imports-dlq",
+				"max_batch_size": 10,
+				"max_batch_timeout": 5
+			}
+		]
+	},
+	// Workflows: the sales-report run. One instance per report (its ID is the
+	// report ID). Name carries the step number, so later steps never share runs.
+	"workflows": [
+		{
+			"name": "learn-mcp-step-13-sales-report",
+			"binding": "SALES_REPORT",
+			"class_name": "SalesReportWorkflow"
+		}
+	]
+}
