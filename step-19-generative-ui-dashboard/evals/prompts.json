@@ -1,0 +1,383 @@
+{
+  "version": 1,
+  "count": 30,
+  "prompts": [
+    {
+      "id": 1,
+      "persona": "manager",
+      "prompt": "What were our total sales by month this year?",
+      "expected_tool": "get_sales_summary",
+      "expected_arg_keys": [
+        "groupBy"
+      ],
+      "expected_widget": "ui://sales/sales-chart.html",
+      "read_only": true,
+      "connector_run": true,
+      "note": ""
+    },
+    {
+      "id": 2,
+      "persona": "manager",
+      "prompt": "Show me the orders from Cedar Ridge Foods in October.",
+      "expected_tool": "list_orders",
+      "expected_arg_keys": [
+        "customer"
+      ],
+      "expected_widget": "ui://sales/orders-table.html",
+      "read_only": true,
+      "connector_run": true,
+      "note": ""
+    },
+    {
+      "id": 3,
+      "persona": "manager",
+      "prompt": "Which product made us the most money last quarter?",
+      "expected_tool": "get_sales_summary",
+      "expected_arg_keys": [
+        "groupBy"
+      ],
+      "expected_widget": "ui://sales/sales-chart.html",
+      "read_only": true,
+      "connector_run": false,
+      "note": ""
+    },
+    {
+      "id": 4,
+      "persona": "staff",
+      "prompt": "Pull up the orders for Brightline Supply.",
+      "expected_tool": "list_orders",
+      "expected_arg_keys": [
+        "customer"
+      ],
+      "expected_widget": "ui://sales/orders-table.html",
+      "read_only": true,
+      "connector_run": true,
+      "note": ""
+    },
+    {
+      "id": 5,
+      "persona": "staff",
+      "prompt": "What is our discount policy for Cedar Ridge Foods?",
+      "expected_tool": "search_sales_policy",
+      "expected_arg_keys": [
+        "question"
+      ],
+      "expected_widget": null,
+      "read_only": true,
+      "connector_run": true,
+      "note": ""
+    },
+    {
+      "id": 6,
+      "persona": "staff",
+      "prompt": "Do we have a credit-terms policy that allows net 60?",
+      "expected_tool": "search_sales_policy",
+      "expected_arg_keys": [
+        "question"
+      ],
+      "expected_widget": null,
+      "read_only": true,
+      "connector_run": false,
+      "note": ""
+    },
+    {
+      "id": 7,
+      "persona": "staff",
+      "prompt": "Which product codes come in the 2 kg bag size?",
+      "expected_tool": "find_products",
+      "expected_arg_keys": [
+        "question"
+      ],
+      "expected_widget": null,
+      "read_only": true,
+      "connector_run": false,
+      "note": ""
+    },
+    {
+      "id": 8,
+      "persona": "manager",
+      "prompt": "Summarize the policy on returns for damaged goods.",
+      "expected_tool": "search_sales_policy",
+      "expected_arg_keys": [
+        "question"
+      ],
+      "expected_widget": null,
+      "read_only": true,
+      "connector_run": false,
+      "note": ""
+    },
+    {
+      "id": 9,
+      "persona": "manager",
+      "prompt": "What's new in our sales events this week?",
+      "expected_tool": "list_recent_events",
+      "expected_arg_keys": [],
+      "expected_widget": null,
+      "read_only": true,
+      "connector_run": false,
+      "note": "Overlap case: tests the model's choice between tools that could both fit."
+    },
+    {
+      "id": 10,
+      "persona": "manager",
+      "prompt": "How many orders are waiting to be imported?",
+      "expected_tool": null,
+      "expected_arg_keys": [],
+      "expected_widget": null,
+      "read_only": true,
+      "connector_run": false,
+      "note": "Ambiguous: model should ask for the missing ID, not guess."
+    },
+    {
+      "id": 11,
+      "persona": "staff",
+      "prompt": "Show me my draft order.",
+      "expected_tool": "view_draft",
+      "expected_arg_keys": [],
+      "expected_widget": null,
+      "read_only": true,
+      "connector_run": true,
+      "note": ""
+    },
+    {
+      "id": 12,
+      "persona": "staff",
+      "prompt": "What is in my cart right now?",
+      "expected_tool": "view_draft",
+      "expected_arg_keys": [],
+      "expected_widget": null,
+      "read_only": true,
+      "connector_run": false,
+      "note": ""
+    },
+    {
+      "id": 13,
+      "persona": "manager",
+      "prompt": "Which customers bought the most this year?",
+      "expected_tool": "get_sales_summary",
+      "expected_arg_keys": [
+        "groupBy"
+      ],
+      "expected_widget": "ui://sales/sales-chart.html",
+      "read_only": true,
+      "connector_run": false,
+      "note": ""
+    },
+    {
+      "id": 14,
+      "persona": "manager",
+      "prompt": "Chart our monthly revenue for 2026.",
+      "expected_tool": "get_sales_summary",
+      "expected_arg_keys": [
+        "groupBy"
+      ],
+      "expected_widget": "ui://sales/sales-chart.html",
+      "read_only": true,
+      "connector_run": false,
+      "note": ""
+    },
+    {
+      "id": 15,
+      "persona": "manager",
+      "prompt": "Compare how the two spring catalog designs performed.",
+      "expected_tool": "compare_designs",
+      "expected_arg_keys": [
+        "question"
+      ],
+      "expected_widget": null,
+      "read_only": true,
+      "connector_run": false,
+      "note": "Overlap case: tests the model's choice between tools that could both fit."
+    },
+    {
+      "id": 16,
+      "persona": "staff",
+      "prompt": "Which company am I signed in to?",
+      "expected_tool": "list_my_companies",
+      "expected_arg_keys": [],
+      "expected_widget": null,
+      "read_only": true,
+      "connector_run": false,
+      "note": ""
+    },
+    {
+      "id": 17,
+      "persona": "manager",
+      "prompt": "Who is on the team right now?",
+      "expected_tool": "list_company_members",
+      "expected_arg_keys": [],
+      "expected_widget": null,
+      "read_only": true,
+      "connector_run": false,
+      "note": ""
+    },
+    {
+      "id": 18,
+      "persona": "manager",
+      "prompt": "What is our current monthly sales threshold?",
+      "expected_tool": "get_company_settings",
+      "expected_arg_keys": [],
+      "expected_widget": null,
+      "read_only": true,
+      "connector_run": false,
+      "note": ""
+    },
+    {
+      "id": 19,
+      "persona": "staff",
+      "prompt": "Open the order form so I can enter a new order.",
+      "expected_tool": "show_order_form",
+      "expected_arg_keys": [],
+      "expected_widget": "ui://sales/order-form.html",
+      "read_only": true,
+      "connector_run": false,
+      "note": ""
+    },
+    {
+      "id": 20,
+      "persona": "manager",
+      "prompt": "Ask the sales data: which region grew fastest?",
+      "expected_tool": "answer_business_question",
+      "expected_arg_keys": [
+        "question"
+      ],
+      "expected_widget": null,
+      "read_only": true,
+      "connector_run": false,
+      "note": ""
+    },
+    {
+      "id": 21,
+      "persona": "staff",
+      "prompt": "What fields does the orders data have?",
+      "expected_tool": "describe_schema",
+      "expected_arg_keys": [],
+      "expected_widget": null,
+      "read_only": true,
+      "connector_run": false,
+      "note": ""
+    },
+    {
+      "id": 22,
+      "persona": "manager",
+      "prompt": "What is the status of report rpt-2026-07?",
+      "expected_tool": "get_report_status",
+      "expected_arg_keys": [
+        "reportId"
+      ],
+      "expected_widget": "ui://sales/task-status.html",
+      "read_only": true,
+      "connector_run": false,
+      "note": ""
+    },
+    {
+      "id": 23,
+      "persona": "staff",
+      "prompt": "Add 3 cases of Pink Lemonade to my draft.",
+      "expected_tool": "add_to_draft",
+      "expected_arg_keys": [
+        "productName",
+        "quantity"
+      ],
+      "expected_widget": null,
+      "read_only": false,
+      "connector_run": false,
+      "note": ""
+    },
+    {
+      "id": 24,
+      "persona": "staff",
+      "prompt": "Create order ORD-2026-0101 for Cedar Ridge Foods with 2 pallets of flour.",
+      "expected_tool": "create_order",
+      "expected_arg_keys": [
+        "orderNumber",
+        "items"
+      ],
+      "expected_widget": null,
+      "read_only": false,
+      "connector_run": false,
+      "note": ""
+    },
+    {
+      "id": 25,
+      "persona": "staff",
+      "prompt": "Submit my draft as order ORD-2026-0102 for ana@cedarridge.example.",
+      "expected_tool": "submit_draft",
+      "expected_arg_keys": [
+        "orderNumber",
+        "customerEmail"
+      ],
+      "expected_widget": null,
+      "read_only": false,
+      "connector_run": false,
+      "note": ""
+    },
+    {
+      "id": 26,
+      "persona": "manager",
+      "prompt": "Invite priya@example.com to the company as a member.",
+      "expected_tool": "invite_member",
+      "expected_arg_keys": [
+        "email",
+        "role"
+      ],
+      "expected_widget": null,
+      "read_only": false,
+      "connector_run": false,
+      "note": ""
+    },
+    {
+      "id": 27,
+      "persona": "manager",
+      "prompt": "Start the 2026 sales report for all months.",
+      "expected_tool": "start_sales_report",
+      "expected_arg_keys": [
+        "year"
+      ],
+      "expected_widget": null,
+      "read_only": false,
+      "connector_run": false,
+      "note": "Overlap case: tests the model's choice between tools that could both fit."
+    },
+    {
+      "id": 28,
+      "persona": "manager",
+      "prompt": "Approve report rpt-2026-07.",
+      "expected_tool": "approve_report",
+      "expected_arg_keys": [
+        "reportId"
+      ],
+      "expected_widget": null,
+      "read_only": false,
+      "connector_run": false,
+      "note": ""
+    },
+    {
+      "id": 29,
+      "persona": "manager",
+      "prompt": "Set our monthly sales threshold to 50,000.",
+      "expected_tool": "set_sales_threshold",
+      "expected_arg_keys": [
+        "monthlyAmount"
+      ],
+      "expected_widget": null,
+      "read_only": false,
+      "connector_run": false,
+      "note": "Overlap case: tests the model's choice between tools that could both fit."
+    },
+    {
+      "id": 30,
+      "persona": "manager",
+      "prompt": "Send me webhooks at https://hooks.example.com/orders whenever an order is created.",
+      "expected_tool": "subscribe_events",
+      "expected_arg_keys": [
+        "eventName",
+        "delivery"
+      ],
+      "expected_widget": null,
+      "read_only": false,
+      "connector_run": false,
+      "note": ""
+    }
+  ]
+}
