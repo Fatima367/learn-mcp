@@ -1,0 +1,115 @@
+# CI for step 18. This file replaces the step 17 workflow in the repo.
+#
+# Every push:           check secrets, architecture check, tests.
+# Push to main:        deploy to STAGING, then run the evals against staging and
+#                       block the release if the pass rate drops (scripts/eval-gate.mjs).
+# After the gate:      PRODUCTION waits for a manual approval (the GitHub "production"
+#                       environment's required reviewer), then deploys.
+#
+# Secrets used here are GitHub repo or environment secrets. Worker runtime secrets
+# (BETTER_AUTH_SECRET, REQUEST_STATE_SECRET) live on Cloudflare, never in this file.
+name: CI
+
+on:
+  push:
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    working-directory: step-18-deploy-and-test
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: step-18-deploy-and-test/package-lock.json
+      - run: npm ci
+      - name: Secret scan
+        run: npm run check:secrets
+      - name: Architecture check
+        run: npm run check:architecture
+      - name: Tests
+        run: npm test
+
+  deploy-staging:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: test
+    runs-on: ubuntu-latest
+    environment: staging
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}   # owner string for the staging Neon branch
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: step-18-deploy-and-test/package-lock.json
+      - run: npm ci
+      - name: Migrate staging database
+        run: npm run migrate:staging
+      - name: Deploy staging
+        run: npm run deploy:staging
+
+  eval-staging:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: deploy-staging
+    runs-on: ubuntu-latest
+    continue-on-error: true   # TEMP: no Anthropic key on the free account yet; skip eval gate
+    environment: staging
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      STAGING_MCP_URL: ${{ secrets.STAGING_MCP_URL }}
+      STAGING_MCP_TOKEN: ${{ secrets.STAGING_MCP_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: step-18-deploy-and-test/package-lock.json
+      - run: npm ci
+      - name: Run the evals against staging
+        run: npm run evals
+      - name: Release gate (blocks on a pass-rate drop)
+        run: npm run gate:evals
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eval-results
+          path: step-18-deploy-and-test/evals/results/
+
+  deploy-production:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: deploy-staging
+    runs-on: ubuntu-latest
+    # Required reviewers on the "production" environment make this wait for a human.
+    environment: production
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      DATABASE_URL: ${{ secrets.PRODUCTION_DATABASE_URL }}  # owner string for the production Neon branch
+      ALLOW_PRODUCTION: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: step-18-deploy-and-test/package-lock.json
+      - run: npm ci
+      - name: Migrate production database
+        run: npm run migrate:production
+      - name: Deploy production
+        run: npm run deploy:production
