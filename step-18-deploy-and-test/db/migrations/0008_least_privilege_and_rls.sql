@@ -45,7 +45,7 @@ grant usage on schema sales to app_connector;
 grant select on sales.categories, sales.customers, sales.products,
                 sales.orders, sales.order_items to app_connector;
 -- Insert only for now: create_order writes new rows. No update or delete.
-grant insert on sales.orders, sales.order_items, sales.customers, sales.products to app_connector;
+grant insert on sales.orders, sales.order_items to app_connector;
 
 -- Force RLS on every business table, so the policy also applies to the owner.
 alter table sales.categories   enable row level security;
