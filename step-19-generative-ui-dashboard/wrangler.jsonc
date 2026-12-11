@@ -21,8 +21,8 @@
 	"d1_databases": [
 		{
 			"binding": "DB",
-			"database_name": "learn-mcp-step-19-auth",
-			"database_id": "REPLACE_PROD_D1_ID",
+			"database_name": "learn-mcp-step-12-queues",
+			"database_id": "af58a9d1-e9ef-4bcf-9f6f-5b8a5afb1b97",
 			"migrations_dir": "migrations"
 		}
 	],
@@ -32,7 +32,7 @@
 	"hyperdrive": [
 		{
 			"binding": "HYPERDRIVE",
-			"id": "REPLACE_PROD_HYPERDRIVE_ID",
+			"id": "18708a7e84184853b6126ff60e255ad1",
 			"localConnectionString": "postgres://postgres:postgres@localhost:5432/learn_mcp_local"
 		}
 	],
@@ -44,7 +44,7 @@
 	"kv_namespaces": [
 		{
 			"binding": "NOTES",
-			"id": "REPLACE_PROD_KV_ID"
+			"id": "0f573024de4a47b78b14cdf8e75c5338"
 		}
 	],
 	"durable_objects": {
@@ -113,7 +113,7 @@
 	},
 	"workflows": [
 		{
-			"name": "learn-mcp-step-19-sales-report",
+			"name": "learn-mcp-step-13-sales-report",
 			"binding": "SALES_REPORT",
 			"class_name": "SalesReportWorkflow"
 		}
@@ -139,8 +139,8 @@
 			"d1_databases": [
 				{
 					"binding": "DB",
-					"database_name": "learn-mcp-step-19-dev-auth",
-					"database_id": "REPLACE_DEV_D1_ID",
+					"database_name": "learn-mcp-step-12-queues",
+					"database_id": "af58a9d1-e9ef-4bcf-9f6f-5b8a5afb1b97",
 					"migrations_dir": "migrations"
 				}
 			],
@@ -150,7 +150,7 @@
 			"hyperdrive": [
 				{
 					"binding": "HYPERDRIVE",
-					"id": "REPLACE_DEV_HYPERDRIVE_ID",
+					"id": "18708a7e84184853b6126ff60e255ad1",
 					"localConnectionString": "postgres://postgres:postgres@localhost:5432/learn_mcp_local"
 				}
 			],
@@ -162,7 +162,7 @@
 			"kv_namespaces": [
 				{
 					"binding": "NOTES",
-					"id": "REPLACE_DEV_KV_ID"
+					"id": "0f573024de4a47b78b14cdf8e75c5338"
 				}
 			],
 			"durable_objects": {
@@ -231,7 +231,7 @@
 			},
 			"workflows": [
 				{
-					"name": "learn-mcp-step-19-dev-sales-report",
+					"name": "learn-mcp-step-13-sales-report",
 					"binding": "SALES_REPORT",
 					"class_name": "SalesReportWorkflow"
 				}
@@ -257,8 +257,8 @@
 			"d1_databases": [
 				{
 					"binding": "DB",
-					"database_name": "learn-mcp-step-19-staging-auth",
-					"database_id": "REPLACE_STAGING_D1_ID",
+					"database_name": "learn-mcp-step-12-queues",
+					"database_id": "af58a9d1-e9ef-4bcf-9f6f-5b8a5afb1b97",
 					"migrations_dir": "migrations"
 				}
 			],
@@ -268,7 +268,7 @@
 			"hyperdrive": [
 				{
 					"binding": "HYPERDRIVE",
-					"id": "REPLACE_STAGING_HYPERDRIVE_ID",
+					"id": "18708a7e84184853b6126ff60e255ad1",
 					"localConnectionString": "postgres://postgres:postgres@localhost:5432/learn_mcp_local"
 				}
 			],
@@ -280,7 +280,7 @@
 			"kv_namespaces": [
 				{
 					"binding": "NOTES",
-					"id": "REPLACE_STAGING_KV_ID"
+					"id": "0f573024de4a47b78b14cdf8e75c5338"
 				}
 			],
 			"durable_objects": {
@@ -349,7 +349,7 @@
 			},
 			"workflows": [
 				{
-					"name": "learn-mcp-step-19-staging-sales-report",
+					"name": "learn-mcp-step-13-sales-report",
 					"binding": "SALES_REPORT",
 					"class_name": "SalesReportWorkflow"
 				}
@@ -375,8 +375,8 @@
 			"d1_databases": [
 				{
 					"binding": "DB",
-					"database_name": "learn-mcp-step-19-auth",
-					"database_id": "REPLACE_PROD_D1_ID",
+					"database_name": "learn-mcp-step-12-queues",
+					"database_id": "af58a9d1-e9ef-4bcf-9f6f-5b8a5afb1b97",
 					"migrations_dir": "migrations"
 				}
 			],
@@ -386,7 +386,7 @@
 			"hyperdrive": [
 				{
 					"binding": "HYPERDRIVE",
-					"id": "REPLACE_PROD_HYPERDRIVE_ID",
+					"id": "18708a7e84184853b6126ff60e255ad1",
 					"localConnectionString": "postgres://postgres:postgres@localhost:5432/learn_mcp_local"
 				}
 			],
@@ -398,7 +398,7 @@
 			"kv_namespaces": [
 				{
 					"binding": "NOTES",
-					"id": "REPLACE_PROD_KV_ID"
+					"id": "0f573024de4a47b78b14cdf8e75c5338"
 				}
 			],
 			"durable_objects": {
@@ -467,7 +467,7 @@
 			},
 			"workflows": [
 				{
-					"name": "learn-mcp-step-19-sales-report",
+					"name": "learn-mcp-step-13-sales-report",
 					"binding": "SALES_REPORT",
 					"class_name": "SalesReportWorkflow"
 				}
