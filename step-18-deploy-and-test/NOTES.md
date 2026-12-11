@@ -73,7 +73,7 @@ npm run check:secrets       # must pass
 5. Make the local secrets: run the random-bytes command twice, copy `.dev.vars.example` to `.dev.vars`, paste the values as `BETTER_AUTH_SECRET` and `REQUEST_STATE_SECRET`, fill in the other names with the environment's values.
 6. Migrate: `$env:DATABASE_URL = '<owner string, step-18-staging>'` then `npm run migrate:staging`.
 7. Deploy: `npm run deploy:staging`.
-8. Set the environment's secrets on Cloudflare: `npx wrangler secret put BETTER_AUTH_SECRET --env staging`, `npx wrangler secret put REQUEST_STATE_SECRET --env staging`.
+8. Set the environment's secrets on Cloudflare: `npx wrangler secret put BETTER_AUTH_SECRET --env staging`, `npx wrangler secret put REQUEST_STATE_SECRET --env staging`, and `npx wrangler secret put STAGING_MCP_TOKEN --env staging` (get the token after signing in to staging `/mcp`).
 9. Test the staging server with the MCP Inspector (optional): `npx @modelcontextprotocol/inspector`, pointing at the staging `/mcp` URL.
 10. Add `ANTHROPIC_API_KEY`, `STAGING_MCP_URL` and `STAGING_MCP_TOKEN` to `.dev.vars`, run `npm run evals`, copy `pass_rate` from `evals/results/latest-choice.json` into `evals/baseline.json`, then run `npm run gate:evals`.
 
@@ -82,17 +82,21 @@ Production is the same, with `--env production` and the production resource name
 **GitHub setup (once):**
 
 1. Settings → Environments: create `staging` and `production`. On `production`, add yourself as a required reviewer.
-2. Settings → Secrets and variables → Actions: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `ANTHROPIC_API_KEY`, `STAGING_MCP_URL`, `STAGING_MCP_TOKEN`, `STAGING_DATABASE_URL`, `PRODUCTION_DATABASE_URL` (owner strings).
+2. Settings → Secrets and variables → Actions:
+   - `CLOUDFLARE_API_TOKEN` (Workers + D1 edit)
+   - `CLOUDFLARE_ACCOUNT_ID`
+   - `STAGING_DATABASE_URL` (Neon owner string for `step-18-staging`)
+   - `PRODUCTION_DATABASE_URL` (Neon owner string for `step-18`)
+   - `STAGING_MCP_URL` (staging `/mcp` URL after first deploy)
+   - `STAGING_MCP_TOKEN` (staging OAuth token after first staging deploy)
+   - `ANTHROPIC_API_KEY` (optional, for evals)
+   - `STAGING_MCP_URL` and `STAGING_MCP_TOKEN` are required for evals; `ANTHROPIC_API_KEY` is optional.
+
 3. Commit and push in GitHub Desktop. The merge runs the migration and staging deploy, then the evals, then the gate. Production then waits for your approval.
 
 ## Test on the clients
 
 Run the manual test plan: connect the staging URL in claude.ai (Settings → Connectors), Claude Desktop (Settings → Connectors) and ChatGPT (custom MCP server). Sign in as test users, and work through `MANUAL-TEST-PLAN.md`, marking PASS or FAIL for each tool, widget and isolation check.
-
-The cross-tenant checks:
-
-1. As a user of company A, create an order and a report. As a user of company B, call the same read tools: expect none of company A's data, and every query returns only company B's rows (the cross-tenant suite in the tests covers this).
-2. Check that no tenant data or settings are shared between environments: the staging and production Neon branches, D1 databases and KV namespaces are separate.
 
 ### Prompts to try
 
