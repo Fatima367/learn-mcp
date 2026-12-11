@@ -81,16 +81,79 @@ Production is the same, with `--env production` and the production resource name
 
 **GitHub setup (once):**
 
-1. Settings → Environments: create `staging` and `production`. On `production`, add yourself as a required reviewer.
-2. Settings → Secrets and variables → Actions:
-   - `CLOUDFLARE_API_TOKEN` (Workers + D1 edit)
-   - `CLOUDFLARE_ACCOUNT_ID`
-   - `STAGING_DATABASE_URL` (Neon owner string for `step-18-staging`)
-   - `PRODUCTION_DATABASE_URL` (Neon owner string for `step-18`)
-   - `STAGING_MCP_URL` (staging `/mcp` URL after first deploy)
-   - `STAGING_MCP_TOKEN` (staging OAuth token after first staging deploy)
-   - `ANTHROPIC_API_KEY` (optional, for evals)
-   - `STAGING_MCP_URL` and `STAGING_MCP_TOKEN` are required for evals; `ANTHROPIC_API_KEY` is optional.
+You need two different tokens before you can set up CI:
+
+| Token | Where it comes from | Used by |
+|---|---|---|
+| `CLOUDFLARE_API_TOKEN` | Cloudflare Dashboard → My Profile → API Tokens → Create Token (Workers Scripts + D1 edit, plus your account) | GitHub Actions to deploy the Worker |
+| `STAGING_MCP_TOKEN` | Your deployed staging `/mcp` server, after you sign in through an MCP client (not from Cloudflare) | Eval script and MCP testing |
+
+### Get `CLOUDFLARE_API_TOKEN`
+
+1. Log in to Cloudflare.
+2. **My Profile → API Tokens → Create Token → Create Custom Token.**
+3. Name: `step-18-github-deploy`.
+4. Permissions: `Account → Workers Scripts | Edit`, `Account → D1 | Edit`, `Account → Workers KV Storage | Edit`, `Account → Queues | Edit` (if you manage queues).
+5. Add your Cloudflare account under **Account Resources**.
+6. **Create Token** → copy it immediately and save it securely.
+
+### Get `CLOUDFLARE_ACCOUNT_ID`
+
+1. Cloudflare dashboard → select your account → **Workers & Pages**.
+2. Copy the **Account ID** from the overview or account details.
+
+### Get `STAGING_MCP_TOKEN` (after staging is deployed)
+
+This token is different from `CLOUDFLARE_API_TOKEN` and from `BETTER_AUTH_SECRET` / `REQUEST_STATE_SECRET`. You cannot get it from the Cloudflare dashboard — it comes from your own staging server.
+
+1. Deploy staging first: `npm run deploy:staging`.
+2. Your staging MCP URL looks like: `https://learn-mcp-step-18-staging.fatimafs.workers.dev/mcp`.
+3. Connect an MCP client (claude.ai **Settings → Connectors**, Claude Desktop **Settings → Connectors**, or ChatGPT custom MCP server) to that URL.
+4. Sign in with a staging test user and complete the OAuth authorization flow.
+5. The access token is stored in Better Auth's `session` table in your staging D1 auth database. Query it:
+
+   ```powershell
+   npx wrangler d1 execute learn-mcp-step-18-staging-auth --remote --command \
+   "SELECT token, userId, expiresAt FROM session ORDER BY expiresAt DESC LIMIT 1;"
+   ```
+
+   Copy the `token` value — that is your `STAGING_MCP_TOKEN`.
+
+6. Set it on Cloudflare and in GitHub:
+
+   ```powershell
+   npx wrangler secret put STAGING_MCP_TOKEN --env staging
+   ```
+
+   In GitHub: **Settings → Secrets and variables → Actions → New repository secret** → name `STAGING_MCP_TOKEN`, paste the token value.
+
+### All GitHub secrets to add
+
+Go to your repo **Settings → Secrets and variables → Actions**, and add:
+
+| Secret name | Value |
+|---|---|
+| `CLOUDFLARE_API_TOKEN` | Cloudflare API token from step 1 |
+| `CLOUDFLARE_ACCOUNT_ID` | Cloudflare Account ID from step 2 |
+| `STAGING_DATABASE_URL` | Neon owner string for `step-18-staging` |
+| `PRODUCTION_DATABASE_URL` | Neon owner string for `step-18` |
+| `STAGING_MCP_URL` | Staging `/mcp` URL after first deploy |
+| `STAGING_MCP_TOKEN` | Staging OAuth access token from step 3 |
+| `ANTHROPIC_API_KEY` | Optional — only for evals; without it the eval job is skipped |
+
+Also add **environment-level** secrets in **Settings → Environments → staging** (and `production`) if your deployment uses environment-specific values.
+
+### Locally
+
+Add to `.dev.vars` (never commit):
+
+```
+ANTHROPIC_API_KEY=your_anthropic_key
+STAGING_MCP_URL=https://your-worker.workers.dev/mcp
+STAGING_MCP_TOKEN=your_staging_oauth_token
+```
+
+**.dev.vars is git-ignored — never commit it.**
 
 3. Commit and push in GitHub Desktop. The merge runs the migration and staging deploy, then the evals, then the gate. Production then waits for your approval.
 
@@ -124,7 +187,9 @@ Not verified yet:
 
 ## Screenshots
 
-- `claude.png` and `chatgpt.png`.
+- `claude.png`
+- `claude-config`
+- `chatgpt.png`
 
 ## Open items
 
