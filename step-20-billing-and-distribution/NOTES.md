@@ -138,7 +138,9 @@ Record each step as PASS or FAIL in `evals/results/billing-walkthrough.md`.
 ## Screenshots
 
 - `claude.png`
-- `chatgpt.png` 
+- `chatgpt.png`
+- `stripe-checkout.png`
+- `payment-success.png`
 
 ## Open items
 
@@ -158,3 +160,8 @@ Record each step as PASS or FAIL in `evals/results/billing-walkthrough.md`.
 - The webhook never reads the Stripe `metadata` for the company. The company comes only from the session row the server stored when it created the session.
 - The narrow lookups set `app.checkout_session` or `app.stripe_subscription`, not `app.tenant_id`. The architecture rule that only the database module sets the tenant still holds.
 - Test coverage for the database-backed checks in the queued jobs (the workflow and the import queue) is still to add: they need a live database. The pure rule behind them is tested.
+
+
+---
+
+Tagged `step-20-done` and pushed to my fork.
