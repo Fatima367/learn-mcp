@@ -1,4 +1,4 @@
-# CI for step 19. This file replaces the step 17 workflow in the repo.
+# CI for step 20. This file replaces the step 17 workflow in the repo.
 #
 # Every push:           check secrets, architecture check, tests.
 # Push to main:        deploy to STAGING, then run the evals against staging and
@@ -20,7 +20,7 @@ concurrency:
 
 defaults:
   run:
-    working-directory: step-19-generative-ui-dashboard
+    working-directory: step-20-billing-and-distribution
 
 jobs:
   test:
@@ -31,7 +31,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: step-19-generative-ui-dashboard/package-lock.json
+          cache-dependency-path: step-20-billing-and-distribution/package-lock.json
       - run: npm ci
       - name: Secret scan
         run: npm run check:secrets
@@ -55,7 +55,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: step-19-generative-ui-dashboard/package-lock.json
+          cache-dependency-path: step-20-billing-and-distribution/package-lock.json
       - run: npm ci
       - name: Migrate staging database
         run: npm run migrate:staging
@@ -78,7 +78,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: step-19-generative-ui-dashboard/package-lock.json
+          cache-dependency-path: step-20-billing-and-distribution/package-lock.json
       - run: npm ci
       - name: Run the evals against staging
         run: npm run evals
@@ -88,7 +88,7 @@ jobs:
         if: always()
         with:
           name: eval-results
-          path: step-19-generative-ui-dashboard/evals/results/
+          path: step-20-billing-and-distribution/evals/results/
 
   deploy-production:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -107,7 +107,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: step-19-generative-ui-dashboard/package-lock.json
+          cache-dependency-path: step-20-billing-and-distribution/package-lock.json
       - run: npm ci
       - name: Migrate production database
         run: npm run migrate:production

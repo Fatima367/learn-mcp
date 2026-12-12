@@ -1,0 +1,4 @@
+{
+  "pass_rate": null,
+  "note": "Set by hand after the first good run on staging: copy pass_rate from evals/results/latest-choice.json. Until then the gate blocks production, on purpose."
+}

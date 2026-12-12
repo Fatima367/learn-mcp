@@ -1,0 +1,283 @@
+{
+  "version": 1,
+  "count": 20,
+  "check_widget": true,
+  "prompts": [
+    {
+      "id": 1,
+      "persona": "manager",
+      "prompt": "How did we do last month?",
+      "expected_tool": "get_kpis",
+      "expected_arg_keys": [
+        "period"
+      ],
+      "expected_widget": "ui://sales/kpi-cards.html",
+      "read_only": true,
+      "connector_run": true,
+      "check_widget": true,
+      "note": "Intent 1"
+    },
+    {
+      "id": 2,
+      "persona": "manager",
+      "prompt": "Are we up on last quarter?",
+      "expected_tool": "get_kpis",
+      "expected_arg_keys": [
+        "period"
+      ],
+      "expected_widget": "ui://sales/kpi-cards.html",
+      "read_only": true,
+      "connector_run": false,
+      "check_widget": true,
+      "note": "Intent 1, quarter"
+    },
+    {
+      "id": 3,
+      "persona": "manager",
+      "prompt": "How is this year going so far?",
+      "expected_tool": "get_kpis",
+      "expected_arg_keys": [
+        "period"
+      ],
+      "expected_widget": "ui://sales/kpi-cards.html",
+      "read_only": true,
+      "connector_run": false,
+      "check_widget": true,
+      "note": "Intent 1, year to date"
+    },
+    {
+      "id": 4,
+      "persona": "staff",
+      "prompt": "What were our sales over the last 30 days?",
+      "expected_tool": "get_kpis",
+      "expected_arg_keys": [
+        "period"
+      ],
+      "expected_widget": "ui://sales/kpi-cards.html",
+      "read_only": true,
+      "connector_run": false,
+      "check_widget": true,
+      "note": "Intent 1, rolling window"
+    },
+    {
+      "id": 5,
+      "persona": "manager",
+      "prompt": "What will next quarter look like?",
+      "expected_tool": "forecast_sales",
+      "expected_arg_keys": [],
+      "expected_widget": "ui://sales/dashboard.html",
+      "read_only": true,
+      "connector_run": false,
+      "check_widget": true,
+      "note": "Intent 2"
+    },
+    {
+      "id": 6,
+      "persona": "manager",
+      "prompt": "Show me the sales forecast for the next six months.",
+      "expected_tool": "forecast_sales",
+      "expected_arg_keys": [
+        "horizonMonths"
+      ],
+      "expected_widget": "ui://sales/dashboard.html",
+      "read_only": true,
+      "connector_run": false,
+      "check_widget": true,
+      "note": "Intent 2, explicit horizon"
+    },
+    {
+      "id": 7,
+      "persona": "manager",
+      "prompt": "Which products grew fastest since last month?",
+      "expected_tool": "compare_periods",
+      "expected_arg_keys": [
+        "groupBy"
+      ],
+      "expected_widget": "ui://sales/data-table.html",
+      "read_only": true,
+      "connector_run": true,
+      "check_widget": true,
+      "note": "Intent 8"
+    },
+    {
+      "id": 8,
+      "persona": "manager",
+      "prompt": "Which customers fell off compared with the month before?",
+      "expected_tool": "compare_periods",
+      "expected_arg_keys": [
+        "groupBy"
+      ],
+      "expected_widget": "ui://sales/data-table.html",
+      "read_only": true,
+      "connector_run": false,
+      "check_widget": true,
+      "note": "Intent 8, customers"
+    },
+    {
+      "id": 9,
+      "persona": "manager",
+      "prompt": "Give me the full picture for last quarter.",
+      "expected_tool": "build_dashboard",
+      "expected_arg_keys": [
+        "panels"
+      ],
+      "expected_widget": "ui://sales/dashboard.html",
+      "read_only": true,
+      "connector_run": true,
+      "check_widget": true,
+      "note": "Intent 10, several views"
+    },
+    {
+      "id": 10,
+      "persona": "manager",
+      "prompt": "How are we doing, and where is it heading?",
+      "expected_tool": "build_dashboard",
+      "expected_arg_keys": [
+        "panels"
+      ],
+      "expected_widget": "ui://sales/dashboard.html",
+      "read_only": true,
+      "connector_run": false,
+      "check_widget": true,
+      "note": "Intent 10 vs forecast_sales overlap"
+    },
+    {
+      "id": 11,
+      "persona": "manager",
+      "prompt": "Who are my top customers this year?",
+      "expected_tool": "get_sales_summary",
+      "expected_arg_keys": [
+        "groupBy"
+      ],
+      "expected_widget": "ui://sales/sales-chart.html",
+      "read_only": true,
+      "connector_run": true,
+      "check_widget": true,
+      "note": "Intent 3"
+    },
+    {
+      "id": 12,
+      "persona": "staff",
+      "prompt": "Show me Cedar Ridge Foods' orders from October.",
+      "expected_tool": "list_orders",
+      "expected_arg_keys": [
+        "customer"
+      ],
+      "expected_widget": "ui://sales/orders-table.html",
+      "read_only": true,
+      "connector_run": true,
+      "check_widget": true,
+      "note": "Intent 4"
+    },
+    {
+      "id": 13,
+      "persona": "staff",
+      "prompt": "I need to enter a new order for a customer.",
+      "expected_tool": "show_order_form",
+      "expected_arg_keys": [],
+      "expected_widget": "ui://sales/order-form.html",
+      "read_only": true,
+      "connector_run": false,
+      "check_widget": true,
+      "note": "Intent 5"
+    },
+    {
+      "id": 14,
+      "persona": "staff",
+      "prompt": "What drafts and imports are still pending?",
+      "expected_tool": "build_dashboard",
+      "expected_arg_keys": [
+        "panels"
+      ],
+      "expected_widget": "ui://sales/dashboard.html",
+      "read_only": true,
+      "connector_run": false,
+      "check_widget": true,
+      "note": "Intent 6"
+    },
+    {
+      "id": 15,
+      "persona": "manager",
+      "prompt": "Start March's sales report.",
+      "expected_tool": "start_sales_report",
+      "expected_arg_keys": [
+        "year"
+      ],
+      "expected_widget": null,
+      "read_only": false,
+      "connector_run": false,
+      "check_widget": true,
+      "note": "Intent 7, background run"
+    },
+    {
+      "id": 16,
+      "persona": "staff",
+      "prompt": "What does our returns policy say about damaged goods?",
+      "expected_tool": "search_sales_policy",
+      "expected_arg_keys": [
+        "question"
+      ],
+      "expected_widget": null,
+      "read_only": true,
+      "connector_run": true,
+      "check_widget": true,
+      "note": "Intent 9, no widget"
+    },
+    {
+      "id": 17,
+      "persona": "manager",
+      "prompt": "Are we on target this quarter?",
+      "expected_tool": "get_kpis",
+      "expected_arg_keys": [
+        "period"
+      ],
+      "expected_widget": "ui://sales/kpi-cards.html",
+      "read_only": true,
+      "connector_run": false,
+      "check_widget": true,
+      "note": "Intent 10 vs get_company_settings"
+    },
+    {
+      "id": 18,
+      "persona": "manager",
+      "prompt": "Which products sold the most last month?",
+      "expected_tool": "get_sales_summary",
+      "expected_arg_keys": [
+        "groupBy"
+      ],
+      "expected_widget": "ui://sales/sales-chart.html",
+      "read_only": true,
+      "connector_run": false,
+      "check_widget": true,
+      "note": "Overlap: summary vs comparison"
+    },
+    {
+      "id": 19,
+      "persona": "manager",
+      "prompt": "Show me last month's revenue, month by month.",
+      "expected_tool": "get_sales_summary",
+      "expected_arg_keys": [
+        "groupBy"
+      ],
+      "expected_widget": "ui://sales/sales-chart.html",
+      "read_only": true,
+      "connector_run": false,
+      "check_widget": true,
+      "note": "Overlap: summary vs KPI"
+    },
+    {
+      "id": 20,
+      "persona": "staff",
+      "prompt": "How many orders did we take last month?",
+      "expected_tool": "get_kpis",
+      "expected_arg_keys": [
+        "period"
+      ],
+      "expected_widget": "ui://sales/kpi-cards.html",
+      "read_only": true,
+      "connector_run": false,
+      "check_widget": true,
+      "note": "Overlap: KPI vs summary"
+    }
+  ]
+}

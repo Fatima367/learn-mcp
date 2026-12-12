@@ -1,0 +1,4 @@
+{
+  "pass_rate": null,
+  "note": "Set after the first good run of the dashboard evals on staging (copy pass_rate from evals/results/latest-choice.json)."
+}
