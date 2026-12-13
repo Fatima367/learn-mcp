@@ -10,24 +10,29 @@
 -- like the Stockroom tables. Two extra policies let the webhook look up ONE row, by
 -- the session ID or the subscription ID it sets for that single transaction. Nothing
 -- else can read across companies, and the policies match only the value set.
+--
+-- Every statement is idempotent on purpose. A capstone branch is usually created from
+-- the step 20 branch, which already ran step 20's 0018_billing.sql and 0019_billing_grants.sql,
+-- so these tables already exist there. On a fresh branch they are created here. Either
+-- way this file records itself and leaves one identical set of tables, policies and grants.
 
 create schema if not exists sales;
 
-create table sales.company_billing (
+create table if not exists sales.company_billing (
   org_id                    text        primary key,
   plan                      text        not null default 'free' check (plan in ('free', 'pro', 'team')),
   plan_changed_event_created bigint     not null default 0,
   stripe_subscription_id    text
 );
 
-create table sales.checkout_sessions (
+create table if not exists sales.checkout_sessions (
   org_id                text        not null,
   session_id            text        primary key,
   plan                  text        not null check (plan in ('pro', 'team')),
   created_at            timestamptz not null default now()
 );
 
-create table sales.stripe_events (
+create table if not exists sales.stripe_events (
   org_id       text        not null,
   event_id     text        primary key,
   received_at  timestamptz not null default now()
@@ -35,25 +40,30 @@ create table sales.stripe_events (
 
 alter table sales.company_billing enable row level security;
 alter table sales.company_billing force row level security;
+drop policy if exists tenant_isolation on sales.company_billing;
 create policy tenant_isolation on sales.company_billing for all
   using (org_id = current_setting('app.tenant_id', true))
   with check (org_id = current_setting('app.tenant_id', true));
 
 alter table sales.checkout_sessions enable row level security;
 alter table sales.checkout_sessions force row level security;
+drop policy if exists tenant_isolation on sales.checkout_sessions;
 create policy tenant_isolation on sales.checkout_sessions for all
   using (org_id = current_setting('app.tenant_id', true))
   with check (org_id = current_setting('app.tenant_id', true));
+drop policy if exists session_lookup on sales.checkout_sessions;
 create policy session_lookup on sales.checkout_sessions for select
   using (session_id = current_setting('app.checkout_session', true));
 
 alter table sales.stripe_events enable row level security;
 alter table sales.stripe_events force row level security;
+drop policy if exists tenant_isolation on sales.stripe_events;
 create policy tenant_isolation on sales.stripe_events for all
   using (org_id = current_setting('app.tenant_id', true))
   with check (org_id = current_setting('app.tenant_id', true));
 
 -- The subscription lookup reads company_billing, by the subscription ID set for one transaction.
+drop policy if exists subscription_lookup on sales.company_billing;
 create policy subscription_lookup on sales.company_billing for select
   using (stripe_subscription_id = current_setting('app.stripe_subscription', true));
 
