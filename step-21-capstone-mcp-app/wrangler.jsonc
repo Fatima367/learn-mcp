@@ -87,51 +87,7 @@
 			]
 		}
 	],
-	"triggers": {
-		"crons": [
-			"* * * * *"
-		]
-	},
-	"queues": {
-		"producers": [
-			{
-				"binding": "EVENTS",
-				"queue": "learn-mcp-step-21-events"
-			},
-			{
-				"binding": "ORDER_IMPORTS",
-				"queue": "learn-mcp-step-21-order-imports"
-			}
-		],
-		"consumers": [
-			{
-				"queue": "learn-mcp-step-21-events",
-				"max_batch_size": 10,
-				"max_batch_timeout": 5,
-				"max_retries": 10
-			},
-			{
-				"queue": "learn-mcp-step-21-order-imports",
-				"max_batch_size": 5,
-				"max_batch_timeout": 5,
-				"max_retries": 3,
-				"dead_letter_queue": "learn-mcp-step-21-order-imports-dlq",
-				"max_concurrency": 2
-			},
-			{
-				"queue": "learn-mcp-step-21-order-imports-dlq",
-				"max_batch_size": 10,
-				"max_batch_timeout": 5
-			}
-		]
-	},
-	"workflows": [
-		{
-			"name": "learn-mcp-step-13-sales-report",
-			"binding": "SALES_REPORT",
-			"class_name": "SalesReportWorkflow"
-		}
-	],
+
 	"env": {
 		"dev": {
 			"name": "learn-mcp-step-21-dev",
@@ -217,51 +173,6 @@
 					"new_sqlite_classes": [
 						"UsageCounter"
 					]
-				}
-			],
-			"triggers": {
-				"crons": [
-					"* * * * *"
-				]
-			},
-			"queues": {
-				"producers": [
-					{
-						"binding": "EVENTS",
-						"queue": "learn-mcp-step-21-dev-events"
-					},
-					{
-						"binding": "ORDER_IMPORTS",
-						"queue": "learn-mcp-step-21-dev-order-imports"
-					}
-				],
-				"consumers": [
-					{
-						"queue": "learn-mcp-step-21-dev-events",
-						"max_batch_size": 10,
-						"max_batch_timeout": 5,
-						"max_retries": 10
-					},
-					{
-						"queue": "learn-mcp-step-21-dev-order-imports",
-						"max_batch_size": 5,
-						"max_batch_timeout": 5,
-						"max_retries": 3,
-						"dead_letter_queue": "learn-mcp-step-21-dev-order-imports-dlq",
-						"max_concurrency": 2
-					},
-					{
-						"queue": "learn-mcp-step-21-dev-order-imports-dlq",
-						"max_batch_size": 10,
-						"max_batch_timeout": 5
-					}
-				]
-			},
-			"workflows": [
-				{
-					"name": "learn-mcp-step-13-sales-report",
-					"binding": "SALES_REPORT",
-					"class_name": "SalesReportWorkflow"
 				}
 			]
 		},
@@ -349,51 +260,6 @@
 					"new_sqlite_classes": [
 						"UsageCounter"
 					]
-				}
-			],
-			"triggers": {
-				"crons": [
-					"* * * * *"
-				]
-			},
-			"queues": {
-				"producers": [
-					{
-						"binding": "EVENTS",
-						"queue": "learn-mcp-step-21-staging-events"
-					},
-					{
-						"binding": "ORDER_IMPORTS",
-						"queue": "learn-mcp-step-21-staging-order-imports"
-					}
-				],
-				"consumers": [
-					{
-						"queue": "learn-mcp-step-21-staging-events",
-						"max_batch_size": 10,
-						"max_batch_timeout": 5,
-						"max_retries": 10
-					},
-					{
-						"queue": "learn-mcp-step-21-staging-order-imports",
-						"max_batch_size": 5,
-						"max_batch_timeout": 5,
-						"max_retries": 3,
-						"dead_letter_queue": "learn-mcp-step-21-staging-order-imports-dlq",
-						"max_concurrency": 2
-					},
-					{
-						"queue": "learn-mcp-step-21-staging-order-imports-dlq",
-						"max_batch_size": 10,
-						"max_batch_timeout": 5
-					}
-				]
-			},
-			"workflows": [
-				{
-					"name": "learn-mcp-step-13-sales-report",
-					"binding": "SALES_REPORT",
-					"class_name": "SalesReportWorkflow"
 				}
 			]
 		},
@@ -484,51 +350,6 @@
 					"new_sqlite_classes": [
 						"UsageCounter"
 					]
-				}
-			],
-			"triggers": {
-				"crons": [
-					"* * * * *"
-				]
-			},
-			"queues": {
-				"producers": [
-					{
-						"binding": "EVENTS",
-						"queue": "learn-mcp-step-21-events"
-					},
-					{
-						"binding": "ORDER_IMPORTS",
-						"queue": "learn-mcp-step-21-order-imports"
-					}
-				],
-				"consumers": [
-					{
-						"queue": "learn-mcp-step-21-events",
-						"max_batch_size": 10,
-						"max_batch_timeout": 5,
-						"max_retries": 10
-					},
-					{
-						"queue": "learn-mcp-step-21-order-imports",
-						"max_batch_size": 5,
-						"max_batch_timeout": 5,
-						"max_retries": 3,
-						"dead_letter_queue": "learn-mcp-step-21-order-imports-dlq",
-						"max_concurrency": 2
-					},
-					{
-						"queue": "learn-mcp-step-21-order-imports-dlq",
-						"max_batch_size": 10,
-						"max_batch_timeout": 5
-					}
-				]
-			},
-			"workflows": [
-				{
-					"name": "learn-mcp-step-13-sales-report",
-					"binding": "SALES_REPORT",
-					"class_name": "SalesReportWorkflow"
 				}
 			]
 		}

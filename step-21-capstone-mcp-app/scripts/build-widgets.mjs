@@ -21,6 +21,7 @@ const WIDGETS = [
   { key: "reorderForm", entry: "widgets/reorder-form/main.tsx", title: "Reorder form" },
   { key: "poCard", entry: "widgets/po-card/main.tsx", title: "Purchase order" },
   { key: "kpiDashboard", entry: "widgets/kpi-dashboard/main.tsx", title: "Stock key numbers" },
+  { key: "plan", entry: "widgets/plan/main.tsx", title: "Plan" },
 ];
 
 // Escape anything that could close the inline <script> early.

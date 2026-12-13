@@ -21,6 +21,7 @@
     "check:secrets": "bash scripts/check-secrets.sh",
     "test:stockroom-sql": "node --import tsx --test db/tests/stockroom-sql.test.mjs",
     "test:cross-tenant": "node --import tsx --test db/tests/cross-tenant.test.mjs",
+    "test:billing-sql": "node --import tsx --test db/tests/billing-sql.test.mjs",
     "evals": "node --env-file-if-exists=.dev.vars evals/choice-eval.mjs && node --env-file-if-exists=.dev.vars evals/connector-eval.mjs",
     "evals:choice": "node --env-file-if-exists=.dev.vars evals/choice-eval.mjs",
     "evals:connector": "node --env-file-if-exists=.dev.vars evals/connector-eval.mjs",

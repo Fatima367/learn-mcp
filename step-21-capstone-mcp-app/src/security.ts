@@ -81,6 +81,11 @@ export const TOOL_SCOPES: Record<string, Scope> = {
   add_document: "documents:write",
   import_stock_csv: "imports:write",
   get_weekly_review: "stock:read",
+
+  // Plan and billing (copied from step 20). Both need the same scope as the
+  // company tools, because the plan belongs to the company.
+  get_my_plan: "company:read",
+  upgrade_plan: "company:read",
 };
 
 /** Resources by URI prefix. Widgets are static HTML and carry no data, so no scope. */

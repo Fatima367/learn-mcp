@@ -17,8 +17,13 @@ import "./zod-init";
 import { McpServer, type AuthInfo } from "@modelcontextprotocol/server";
 import type { AuthEnv } from "./auth";
 import { installAudit, installScopeGuards } from "./security";
+import { CompanyEvents } from "./company-events";
+import { UsageCounter } from "./usage-counter";
+import { UserState } from "./user-state";
 import { registerCompanyTools } from "./company-tools";
 import { registerStockTools } from "./stock-tools";
+import { registerBillingTools } from "./billing-tools";
+import { planGate } from "./billing-gate";
 import { registerWidgetResources } from "./widgets";
 import { registerSkillResources } from "./skills";
 import type { TenantContext } from "./tenant";
@@ -33,6 +38,21 @@ export type Env = {
    * in production and in .dev.vars locally; never in wrangler.jsonc.
    */
   REQUEST_STATE_SECRET?: string;
+  /** "0" turns the plan gate off. Only the test config sets it; deployed configs set "1". */
+  BILLING_ENFORCED?: string;
+  STRIPE_SECRET_KEY?: string;
+  STRIPE_WEBHOOK_SECRET?: string;
+  STRIPE_PRICE_PRO?: string;
+  STRIPE_PRICE_TEAM?: string;
+  LISTING_MODE?: string;
+  /**
+   * Durable Object bindings. Typed here so tools can reach them; the classes
+   * (CompanyEvents, UserState, UsageCounter) must also be exported from the
+   * entrypoint or `cf deploy` refuses the build.
+   */
+  COMPANY_EVENTS?: DurableObjectNamespace<CompanyEvents>;
+  USER_STATE?: DurableObjectNamespace<UserState>;
+  USAGE_COUNTER?: DurableObjectNamespace<UsageCounter>;
 } & AuthEnv;
 
 // Called on EVERY request. Keep nothing at module level.
@@ -45,13 +65,24 @@ export function createServer(env: Env, tenant: TenantContext, authInfo?: AuthInf
   // Step 16: per-tool scopes and one audit line per tool call, installed before
   // any tool is registered so no registration can miss them (src/security.ts).
   installScopeGuards(server, authInfo);
-  installAudit(server, tenant);
+  // The plan gate is ON unless BILLING_ENFORCED is "0" (set only in the test config, where
+  // there is no billing database). Production never sets it, so the gate is on there.
+  const gate = env.BILLING_ENFORCED === "0"
+    ? undefined
+    : async (name: string, args: Record<string, unknown>) => {
+        const g = await planGate(env, tenant, name, args);
+        return g.ok ? { ok: true as const } : { ok: false as const, code: g.code, message: g.message };
+      };
+  installAudit(server, tenant, gate);
 
   // --- Company tools: list_my_companies, members, invite/remove ---
   registerCompanyTools(server, env, tenant);
 
   // --- Stockroom: products, stock, suppliers, purchase orders, search, import, review ---
   registerStockTools(server, env, tenant);
+
+  // --- Plan and billing: get_my_plan, upgrade_plan (step 20, copied into the capstone) ---
+  registerBillingTools(server, env, tenant);
   registerWidgetResources(server);
   registerSkillResources(server);
 

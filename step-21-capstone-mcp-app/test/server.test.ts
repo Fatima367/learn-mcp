@@ -45,11 +45,11 @@ describe("tools", () => {
     const names = listed.result.tools.map((t: { name: string }) => t.name).sort();
     expect(names).toEqual([
       "add_document", "add_purchase_order_line", "approve_purchase_order", "cancel_purchase_order",
-      "create_product", "create_purchase_order", "get_product", "get_purchase_order", "get_stock_kpis",
+      "create_product", "create_purchase_order", "get_my_plan", "get_product", "get_purchase_order", "get_stock_kpis",
       "get_stock_levels", "get_supplier", "get_weekly_review", "import_stock_csv", "invite_member",
       "list_company_members", "list_my_companies", "list_products", "list_purchase_orders",
       "list_suppliers", "record_stock_movement", "remove_member", "search_documents",
-      "submit_purchase_order", "update_reorder_rule",
+      "submit_purchase_order", "update_reorder_rule", "upgrade_plan",
     ]);
   });
 
@@ -72,12 +72,13 @@ describe("nothing from the sales base remains", () => {
   // A server with no resources (or prompts) declares no such capability, so the
   // SDK answers with a JSON-RPC error rather than an empty list. Either shape
   // proves that none are registered.
-  it("lists exactly the four Stockroom screens and the weekly review skill, and nothing else", async () => {
+  it("lists exactly the four Stockroom screens, the plan card and the weekly review skill, and nothing else", async () => {
     const listed = await callMcp({ jsonrpc: "2.0", id: 2, method: "resources/list" });
     const uris = (listed.result?.resources ?? []).map((r: { uri: string }) => r.uri).sort();
     expect(uris).toEqual([
       "skill://stockroom/weekly-reorder-review",
       "ui://stockroom/kpi-dashboard.html",
+      "ui://stockroom/plan.html",
       "ui://stockroom/po-card.html",
       "ui://stockroom/reorder-form.html",
       "ui://stockroom/stock-table.html",

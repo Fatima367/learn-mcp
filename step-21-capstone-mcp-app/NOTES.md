@@ -21,14 +21,15 @@ flowchart LR
   subgraph CF["Cloudflare Worker (learn-mcp-step-21)"]
     M["MCP endpoint /mcp<br/>OAuth token check"]
     T["Tenant context<br/>company + user + role<br/>re-read on every request"]
-    TOOLS["Tools (20)<br/>title, annotation, scope,<br/>role check, schema"]
-    SCR["Screens (4)<br/>stock table, reorder form,<br/>PO card, KPI dashboard"]
+    TOOLS["Tools (26)<br/>20 Stockroom, 4 company,<br/>2 billing; title, annotation,<br/>scope, role check, schema"]
+    SCR["Screens (5)<br/>stock table, reorder form,<br/>PO card, KPI dashboard, plan"]
     SK["Skill + text fallback<br/>weekly reorder review"]
     AI["Workers AI<br/>bge-m3 embeddings"]
     D1[("D1<br/>sign-in: people, companies, roles")]
   end
   subgraph Neon["Neon Postgres (one shared database)"]
     BIZ[("Business tables<br/>org_id + forced row-level security")]
+    BILL[("Billing tables (sales)<br/>plan, checkout sessions,<br/>Stripe events")]
     VEC[("passages<br/>pgvector, HNSW")]
   end
   HD["Hyperdrive<br/>connector role, not superuser"]
@@ -40,23 +41,24 @@ flowchart LR
   TOOLS --> AI
   T --> D1
   TOOLS --> HD --> BIZ
+  TOOLS --> HD --> BILL
   AI --> VEC
   HD --> VEC
 ```
 
 **Why this shape.** One shared database with row-level security keeps every company's rows apart without a database per company, which keeps running cost low. The company comes only from the verified token, so the model cannot ask for another company's data. Stock on hand is computed from movements, never stored, so it cannot drift.
 
-**Tenants and roles.** Each company is an organisation in Better Auth (D1). Roles: owner (company and members), manager (approves orders, changes reorder rules, imports counts, adds documents, cancels orders), staff (records stock, drafts and submits orders, reads everything).
+**Tenants and roles.** Each company is an organisation in Better Auth (D1). Roles: owner (company, members and the plan), manager (approves orders, changes reorder rules, imports counts, adds documents, cancels orders, can upgrade the plan), staff (records stock, drafts and submits orders, reads everything).
 
 ## 3. Core rows: status
 
 | Requirement | Built here | Evidence |
 |---|---|---|
-| Remote server, good tools | Yes: 20 Stockroom tools, each with a title and an annotation | `test/stockroom-tools.test.ts` |
+| Remote server, good tools | Yes: 20 Stockroom tools, plus 4 company and 2 billing tools, each with a title and an annotation | `test/stockroom-tools.test.ts`, `test/billing-tools.test.ts` |
 | Sign-in, many companies, roles | Yes: Better Auth organisations, owner, manager, staff | `test/tenant-context.test.ts`, role tests in `test/stockroom-tools.test.ts` |
-| Tenant isolation everywhere | Yes: forced row-level security on every business table; a guessed ID looks "not found" | `db/tests/stockroom-sql.test.mjs` (isolation block) |
+| Tenant isolation everywhere | Yes: forced row-level security on every business table; a guessed ID looks "not found" | `db/tests/stockroom-sql.test.mjs` (isolation block), `db/tests/billing-sql.test.mjs` |
 | Business data in 3NF | Yes: suppliers, products, locations, stock movements, purchase orders and lines, documents, import jobs; stock on hand computed | `db/migrations/0001_stockroom.sql` |
-| Screens in the chat | Yes: stock table, reorder form, purchase-order card, KPI dashboard | `widgets/` and the screen tests |
+| Screens in the chat | Yes: stock table, reorder form, purchase-order card, KPI dashboard, plan card | `widgets/` and the screen tests |
 | Safe against attack | Yes: threat model with a test per risk | `SECURITY.md` |
 | Proven and observable | Yes: tests, evaluation (25 prompts), structured logs, traces | `TESTING.md`, `OBSERVABILITY.md`, `evals/` |
 | Production | Partly: three environments, CI, release checklist; not yet deployed | `wrangler.jsonc`, `.github/workflows/ci.yml`, `RELEASE.md` |
@@ -89,12 +91,20 @@ flowchart LR
 - **Running cost.** None beyond the tools it calls.
 - **Caveat.** The skill is served as a resource. Test that your client loads it; if not, the fallback tool is what the client will use.
 
-### 4.4 Extras left out (one line each)
+### 4.4 Plans and card payments
+
+- **Need.** A self-serve plan lets a company try the app on a small allowance and move up when its team uses it more, without a call or an invoice.
+- **Why something simpler is not enough.** A limit with no plan behind it either blocks a paying customer or gives every company unlimited calls. The plan must be set by a payment Stripe confirms, not by the model or the client.
+- **How it works.** `get_my_plan` shows the company's plan, units used this month, what is left and when it resets. `upgrade_plan` (owner or manager only) opens Stripe Checkout outside the chat; the plan changes only when the signed webhook at `/stripe/webhook` says a payment was made. Each call costs plan units, counted in a Durable Object named for the company, with monthly and per-minute limits; a large call asks for confirmation first. The webhook finds the company from the stored checkout session, never from metadata, and processes each Stripe event once.
+- **Running cost.** Stripe charges a percentage per payment only; the plan check is one small read and one Durable Object call per tool call.
+- **Fallback.** With Stripe not configured, `upgrade_plan` returns a clear message and `get_my_plan` still works. The plan gate is off in tests (`BILLING_ENFORCED=0`), so unit tests never need Stripe or the billing tables.
+- **Limit.** The plans' unit allowances in `src/plans.ts` are placeholders; set them from real usage before quoting.
+
+### 4.5 Extras left out (one line each)
 
 - **Single sign-on for a company's own identity provider.** No customer has asked for it.
 - **A dedicated database for one enterprise customer.** No customer has asked, and each one adds a database.
 - **Purchase-order approval that waits for the supplier's delivery, with reminders.** Staff record deliveries with a tool, and the KPI dashboard shows late orders. A durable workflow would add a moving part to run and debug.
-- **Self-serve plans and card payments.** The client is invoiced, so the billing code from step 20 is not needed.
 - **Directory listing.** Not selling through the Claude or ChatGPT directories.
 - **Reference resources and starter prompts.** The tools and the weekly review cover the same ground.
 - **Per-user draft objects.** A purchase order is saved as a draft row, so no per-user object is needed.
@@ -122,8 +132,10 @@ flowchart LR
 | add_document | write | manager | none |
 | import_stock_csv | write, capped at 200 rows | manager | none |
 | get_weekly_review | read-only (fallback) | staff | none |
+| get_my_plan | read-only | staff | plan card |
+| upgrade_plan | write (opens Stripe Checkout); not in the ChatGPT listing | owner, manager | none |
 
-The company tools (list_my_companies, list_company_members, invite_member, remove_member) come from step 3.
+The company tools (list_my_companies, list_company_members, invite_member, remove_member) come from step 3. `get_my_plan` and `upgrade_plan` come from step 20 and need the same `company:read` scope.
 
 ## 6. Setup steps for a new client
 
@@ -131,8 +143,9 @@ The company tools (list_my_companies, list_company_members, invite_member, remov
 2. **Data.** Create the company's Neon data (the shared database; the company gets its own `org_id`). Load the suppliers, products, locations and opening stock. Use `import_stock_csv` for the opening count.
 3. **Documents.** Add supplier terms, return rules and product sheets with `add_document`. Check a question with `search_documents`.
 4. **Reorder rules.** Set each product's reorder point and quantity with `update_reorder_rule`.
-5. **Check it.** Ask the ten questions in `evals/prompts.json` as the client's staff would, in the client's own app.
-6. **Hand over.** Give the client the staging URL for their trial, and the acceptance tests in `CLIENT.md`.
+5. **Plans and payment (optional).** Run `db/migrations/0003_billing.sql` on the company's Neon branch (it creates the `sales` schema and the billing tables). In Stripe test mode, create the Pro and Team prices and put their IDs in `STRIPE_PRICE_PRO` / `STRIPE_PRICE_TEAM`; set `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` as Worker secrets; point the Stripe webhook at `https://<worker>/stripe/webhook`. Set the allowances in `src/plans.ts` from real usage.
+6. **Check it.** Ask the ten questions in `evals/prompts.json` as the client's staff would, in the client's own app.
+7. **Hand over.** Give the client the staging URL for their trial, and the acceptance tests in `CLIENT.md`.
 
 ## 7. Known limits and fallbacks
 
@@ -145,6 +158,9 @@ The company tools (list_my_companies, list_company_members, invite_member, remov
 | No approval waiting or reminders | KPI dashboard shows open and awaiting-approval orders; staff record delivery. |
 | The model may still choose a near-match tool | The evaluation prompts show which pairs to watch; tighten a description and re-run. |
 | One shared database for all companies | Row-level security is the isolation. A dedicated database is the enterprise option (not built). |
+| Plan allowances are placeholders in `src/plans.ts` | Set them from real usage before quoting a client. |
+| Stripe not configured in local dev | `upgrade_plan` returns "Stripe is not configured for this environment"; `get_my_plan` still works. The gate reads Free when there is no billing database. |
+| The plan gate is off in tests (`BILLING_ENFORCED=0`) | Production keeps it on; test the gate on staging with a real plan row. |
 | No independent security review yet | Do one before a customer relies on the system. |
 
 ## 8. Price, with the costs behind it
@@ -190,7 +206,7 @@ I would sell the **weekly stock review**: the reorder proposals, the low-stock l
 4. **1:20 to 1:50. Show the rules.** As a staff member, ask to approve order 3002. Show the refusal. Then, as a manager, show the approval, and that the creator cannot approve their own order.
 5. **1:50 to 2:20. Weekly check.** "Do the weekly stock check." Show the proposals and the steps.
 6. **2:20 to 2:50. Isolation.** Sign in as Northfield Tools and ask for Harbour's products by name. Nothing is shown.
-7. **2:50 to 3:00. Close.** The price, and the next step for the client.
+7. **2:50 to 3:00. Close.** The plan card, the price, and the next step for the client.
 
 ## 11. Evaluation
 
@@ -201,7 +217,11 @@ The 25 prompts are in `evals/prompts.json`, each with the expected tool, argumen
 
 ## 12. Screenshots
 
-In this folder: `claude.png` and `chatgpt.png` (required), each showing at least three different screens chosen from intent. Suggested:
+In this folder: 
+- `claude.png`
+- `chatgpt.png`
+
+Prompt Suggestions:
 
 1. Claude: "What's running low right now?" with the stock table (`claude.png`).
 2. ChatGPT: "How are we doing overall this week?" with the KPI dashboard (`chatgpt.png`).
@@ -210,6 +230,7 @@ In this folder: `claude.png` and `chatgpt.png` (required), each showing at least
 5. The refusal when a staff member asks to approve an order.
 6. A cited answer from search, with the passage shown.
 7. The weekly review proposals.
+8. The plan card after "What plan are we on, and how much have we used?"
 
 ## 13. Reflection
 
@@ -222,14 +243,14 @@ In this folder: `claude.png` and `chatgpt.png` (required), each showing at least
 **Done in this step.**
 - Clean base with sign-in, companies and roles.
 - Business data in 3NF with forced row-level security, sample data for two companies.
-- 20 tools with titles, annotations, scopes and role checks.
-- Four screens.
-- Extras: search by meaning (with the pgvector query checked on staging), CSV import (capped at 200 rows), the weekly review skill and its text fallback.
+- 26 tools with titles, annotations, scopes and role checks (20 Stockroom, 4 company, 2 billing).
+- Five screens.
+- Extras: search by meaning (with the pgvector query checked on staging), CSV import (capped at 200 rows), the weekly review skill and its text fallback, plans and Stripe card payments (copied from step 20).
 - Security threat model with a test per risk, and the tests that prove them.
-- 27 business SQL tests, 10 cross-tenant tests (plus the tool-level and role checks when the real-DB connection strings are set), 22 tool tests, and the Worker suite; the architecture check and the secret scan.
+- 27 business SQL tests, 7 billing SQL tests, 10 cross-tenant tests (plus the tool-level and role checks when the real-DB connection strings are set), 22 tool tests, the billing and plan tests, and the Worker suite; the architecture check and the secret scan.
 - Deploy to your own Cloudflare account, and fill in the `REPLACE_*` IDs in `wrangler.jsonc`.
-- Create the Neon branch, the D1 database and the Hyperdrive config, and run the migrations and the seed.
-- Measure the search threshold on staging with bge-m3, and run the pgvector check.
+- Create the Neon branch, the D1 database and the Hyperdrive config, and run the migrations (including `0003_billing.sql`) and the seed.
+- Set the Stripe test-mode secrets and prices, and point the webhook at `/stripe/webhook`; then measure the search threshold on staging with bge-m3, and run the pgvector check.
 
 **Still to do (not done in this version).**
 - Run the choice-only evaluation, and the manual run in the three clients.

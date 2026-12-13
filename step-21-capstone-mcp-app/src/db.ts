@@ -98,6 +98,44 @@ export async function forTenant<T>(
   });
 }
 
+// ---------------------------------------------------------------------------
+// Billing lookups (step 20)
+//
+// The Stripe webhook runs with no signed-in user, so it has no company to set.
+// It knows only the Checkout session ID or the subscription ID Stripe names.
+// These two helpers set ONE transaction-local value (the session ID or the
+// subscription ID) and read the ONE row that matches it. The policies on the
+// billing tables match only that value, so row-level security would hide every
+// other company's record. Nothing here sets app.tenant_id, and the answer is a
+// company ID only.
+// ---------------------------------------------------------------------------
+export async function lookupByBillingKey<T>(
+  env: DbEnv,
+  setting: "app.checkout_session" | "app.stripe_subscription",
+  value: string,
+  sql: string,
+): Promise<T | null> {
+  const connectionString = env.HYPERDRIVE?.connectionString;
+  if (!connectionString) return null;
+  try {
+    return await withDb({ connectionString }, async (client) => {
+      await client.query("begin");
+      try {
+        await client.query("select set_config($1, $2, true)", [setting, value]);
+        const r = await client.query(sql, [value]);
+        await client.query("commit");
+        return (r.rows[0] as T | undefined) ?? null;
+      } catch (err) {
+        await client.query("rollback").catch(() => undefined);
+        throw err;
+      }
+    });
+  } catch (err) {
+    console.error(JSON.stringify({ event: "billing_lookup_error", ...dbErrorFields(err) }));
+    return null;
+  }
+}
+
 /** The message a tool shows when the database has not been configured yet. */
 export function scopeErrorText(reason: Extract<ScopeResult, { ok: false }>["reason"]): string {
   return reason === "shared_config_missing"

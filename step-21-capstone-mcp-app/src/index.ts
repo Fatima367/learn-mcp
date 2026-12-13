@@ -14,7 +14,16 @@
 // Must come before any other import: it forces zod to initialise, which the
 // MCP SDK needs at load time. See the comment in ./zod-init.ts.
 import "./zod-init";
+import { handleStripeWebhook } from "./billing-webhook";
 import { requireMcpAuth } from "@better-auth/mcp";
+// Workflow classes must be exported from the entry point for Cloudflare to find them.
+export { SalesReportWorkflow } from "./report-workflow";
+
+// Durable Object classes must be exported from the entry point for Cloudflare to find them.
+export { UserState } from "./user-state";
+export { CompanyEvents } from "./company-events";
+export { UsageCounter } from "./usage-counter";
+
 import { createAuth, type AuthEnv } from "./auth";
 import { createTenantHandler } from "./mcp";
 import type { Env as ServerEnv } from "./server";
@@ -91,6 +100,19 @@ function isLoopbackUrl(value: string): boolean {
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
+
+    // Stripe webhook: no sign-in. The signature over the raw body is the check.
+    if (url.pathname === "/stripe/webhook" && request.method === "POST") {
+      return handleStripeWebhook(request, env);
+    }
+    // Where Stripe Checkout sends the person back. It says nothing about the plan:
+    // the plan changes only when the webhook says so.
+    if (url.pathname === "/billing/done") {
+      return new Response(
+        "<!doctype html><meta charset=utf-8><title>Payment</title><p>Thank you. Your plan changes as soon as Stripe confirms the payment, usually within a few seconds. You can close this page and return to your chat.</p>",
+        { headers: { "Content-Type": "text/html; charset=utf-8" } },
+      );
+    }
 
     // MCP clients learn where this server lives from the discovery metadata,
     // which is built from these two values. If a deployed Worker still has the

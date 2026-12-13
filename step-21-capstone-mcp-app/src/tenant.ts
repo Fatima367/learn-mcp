@@ -156,6 +156,14 @@ export function tenantObjectName(ctx: TenantContext, ...parts: (string | number)
   return ["org", ctx.orgId, ...parts.map(String)].join(":");
 }
 
+/**
+ * The name of one company's usage counter (plan units and calls per minute). Like the
+ * other names here, this is the only place it is built.
+ */
+export function usageObjectName(orgId: string): string {
+  return `org:${orgId}:usage`;
+}
+
 // --- Tenant envelope ---------------------------------------------------------
 //
 // Background work (a queued CSV import, from step 6) hands every message one of

@@ -12,6 +12,7 @@ export const WIDGET_URIS = {
   reorderForm: "ui://stockroom/reorder-form.html",
   poCard: "ui://stockroom/po-card.html",
   kpiDashboard: "ui://stockroom/kpi-dashboard.html",
+  plan: "ui://stockroom/plan.html",
 } as const;
 
 type WidgetKey = keyof typeof WIDGET_URIS;
@@ -21,6 +22,7 @@ const TITLES: Record<WidgetKey, string> = {
   reorderForm: "Reorder form",
   poCard: "Purchase order",
   kpiDashboard: "Stock key numbers",
+  plan: "Plan",
 };
 
 export function registerWidgetResources(server: McpServer): void {
