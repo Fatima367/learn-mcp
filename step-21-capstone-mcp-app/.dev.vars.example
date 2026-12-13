@@ -1,0 +1,32 @@
+# Copy this file to .dev.vars for local development.
+# Never commit .dev.vars (only .dev.vars.example goes in the repo).
+
+# Better Auth signing secret: at least 32 characters of random data.
+# Generate one with:
+#   node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
+# In production set it with `npx wrangler secret put BETTER_AUTH_SECRET`.
+BETTER_AUTH_SECRET=replace-with-32-plus-random-characters
+
+# HMAC key that seals confirmation state (src/confirm.ts). At least 32
+# characters of random data; generate one the same way as BETTER_AUTH_SECRET.
+# In production set it with `npx wrangler secret put REQUEST_STATE_SECRET`.
+# Rotate it by setting a new value: offers minted under the old key stop
+# verifying (they expire within five minutes anyway), and nobody else notices.
+REQUEST_STATE_SECRET=replace-with-32-plus-random-characters
+
+# Local development only. These override the production URLs in wrangler.jsonc,
+# so `wrangler dev` advertises http://localhost:8787 to local clients.
+
+BETTER_AUTH_URL=http://localhost:8787
+MCP_RESOURCE=http://localhost:8787/mcp
+
+# OWNER role, dev Neon branch. Used ONLY by migrations (npm run db:migrate).
+# The Worker never reads this. Placeholder only.
+
+DATABASE_URL=postgres://OWNER_USER:OWNER_PASSWORD@DEV_HOST/DBNAME?sslmode=verify-full
+
+# CONNECTOR role, dev Neon branch. This is what local `wrangler dev` uses through
+# Hyperdrive, so local runs obey the same row-level security as production.
+# Placeholder only.
+
+# CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE=postgres://app_connector:CONNECTOR_PASSWORD@DEV_HOST/DBNAME?sslmode=verify-full

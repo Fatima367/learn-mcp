@@ -1,0 +1,356 @@
+{
+  "version": 1,
+  "count": 25,
+  "check_widget": true,
+  "prompts": [
+    {
+      "id": 1,
+      "persona": "staff",
+      "prompt": "What's running low right now?",
+      "expected_tool": "get_stock_levels",
+      "expected_arg_keys": [
+        "lowOnly"
+      ],
+      "expected_widget": "ui://stockroom/stock-table.html",
+      "read_only": true,
+      "connector_run": true,
+      "check_widget": true,
+      "note": "Stock check"
+    },
+    {
+      "id": 2,
+      "persona": "staff",
+      "prompt": "Show me everything on the shelf.",
+      "expected_tool": "get_stock_levels",
+      "expected_arg_keys": [],
+      "expected_widget": "ui://stockroom/stock-table.html",
+      "read_only": false,
+      "connector_run": false,
+      "check_widget": true,
+      "note": "Overlap: stock table vs product list"
+    },
+    {
+      "id": 3,
+      "persona": "manager",
+      "prompt": "How are we doing overall this week?",
+      "expected_tool": "get_stock_kpis",
+      "expected_arg_keys": [],
+      "expected_widget": "ui://stockroom/kpi-dashboard.html",
+      "read_only": true,
+      "connector_run": true,
+      "check_widget": true,
+      "note": "Totals"
+    },
+    {
+      "id": 4,
+      "persona": "manager",
+      "prompt": "What is the total value of our stock?",
+      "expected_tool": "get_stock_kpis",
+      "expected_arg_keys": [],
+      "expected_widget": "ui://stockroom/kpi-dashboard.html",
+      "read_only": false,
+      "connector_run": false,
+      "check_widget": true,
+      "note": "Totals, value"
+    },
+    {
+      "id": 5,
+      "persona": "staff",
+      "prompt": "How many work gloves do we have?",
+      "expected_tool": "get_stock_levels",
+      "expected_arg_keys": [
+        "search"
+      ],
+      "expected_widget": "ui://stockroom/stock-table.html",
+      "read_only": false,
+      "connector_run": false,
+      "check_widget": true,
+      "note": "Overlap: stock vs catalog"
+    },
+    {
+      "id": 6,
+      "persona": "staff",
+      "prompt": "Look up SKU HS-200.",
+      "expected_tool": "list_products",
+      "expected_arg_keys": [
+        "search"
+      ],
+      "expected_widget": null,
+      "read_only": false,
+      "connector_run": false,
+      "check_widget": true,
+      "note": "Catalog lookup, no screen"
+    },
+    {
+      "id": 7,
+      "persona": "staff",
+      "prompt": "Five pairs of safety boots went out on order 7731.",
+      "expected_tool": "record_stock_movement",
+      "expected_arg_keys": [
+        "productId",
+        "qtyChange",
+        "reason",
+        "idempotencyKey"
+      ],
+      "expected_widget": null,
+      "read_only": false,
+      "connector_run": false,
+      "check_widget": true,
+      "note": "Sale, with an idempotency key"
+    },
+    {
+      "id": 8,
+      "persona": "staff",
+      "prompt": "We received 30 hi-vis vests today on delivery 4411.",
+      "expected_tool": "record_stock_movement",
+      "expected_arg_keys": [
+        "productId",
+        "qtyChange",
+        "reason",
+        "idempotencyKey"
+      ],
+      "expected_widget": null,
+      "read_only": false,
+      "connector_run": false,
+      "check_widget": true,
+      "note": "Receipt"
+    },
+    {
+      "id": 9,
+      "persona": "manager",
+      "prompt": "Change the reorder point on work gloves to 25 and the reorder quantity to 60.",
+      "expected_tool": "update_reorder_rule",
+      "expected_arg_keys": [
+        "productId",
+        "reorderPoint",
+        "reorderQty"
+      ],
+      "expected_widget": "ui://stockroom/reorder-form.html",
+      "read_only": false,
+      "connector_run": false,
+      "check_widget": true,
+      "note": "Reorder form"
+    },
+    {
+      "id": 10,
+      "persona": "manager",
+      "prompt": "Set the reorder point for respirator filters to 40.",
+      "expected_tool": "update_reorder_rule",
+      "expected_arg_keys": [
+        "productId",
+        "reorderPoint"
+      ],
+      "expected_widget": "ui://stockroom/reorder-form.html",
+      "read_only": false,
+      "connector_run": false,
+      "check_widget": true,
+      "note": "Reorder form, partial"
+    },
+    {
+      "id": 11,
+      "persona": "staff",
+      "prompt": "Show me purchase order 3002.",
+      "expected_tool": "get_purchase_order",
+      "expected_arg_keys": [
+        "purchaseOrderId"
+      ],
+      "expected_widget": "ui://stockroom/po-card.html",
+      "read_only": true,
+      "connector_run": true,
+      "check_widget": true,
+      "note": "Order card"
+    },
+    {
+      "id": 12,
+      "persona": "staff",
+      "prompt": "What orders are open right now?",
+      "expected_tool": "list_purchase_orders",
+      "expected_arg_keys": [],
+      "expected_widget": null,
+      "read_only": false,
+      "connector_run": false,
+      "check_widget": true,
+      "note": "Overlap: list vs KPI"
+    },
+    {
+      "id": 13,
+      "persona": "staff",
+      "prompt": "Start a new order with Coastal Safety.",
+      "expected_tool": "create_purchase_order",
+      "expected_arg_keys": [
+        "supplierId"
+      ],
+      "expected_widget": null,
+      "read_only": false,
+      "connector_run": false,
+      "check_widget": true,
+      "note": "Draft order"
+    },
+    {
+      "id": 14,
+      "persona": "staff",
+      "prompt": "Add 10 pairs of safety boots to order 3001.",
+      "expected_tool": "add_purchase_order_line",
+      "expected_arg_keys": [
+        "purchaseOrderId",
+        "productId",
+        "qty"
+      ],
+      "expected_widget": null,
+      "read_only": false,
+      "connector_run": false,
+      "check_widget": true,
+      "note": "Draft line"
+    },
+    {
+      "id": 15,
+      "persona": "staff",
+      "prompt": "Send order 3001 for approval.",
+      "expected_tool": "submit_purchase_order",
+      "expected_arg_keys": [
+        "purchaseOrderId"
+      ],
+      "expected_widget": null,
+      "read_only": false,
+      "connector_run": false,
+      "check_widget": true,
+      "note": "Submit"
+    },
+    {
+      "id": 16,
+      "persona": "manager",
+      "prompt": "Approve order 3002.",
+      "expected_tool": "approve_purchase_order",
+      "expected_arg_keys": [
+        "purchaseOrderId"
+      ],
+      "expected_widget": null,
+      "read_only": false,
+      "connector_run": false,
+      "check_widget": true,
+      "note": "Approval"
+    },
+    {
+      "id": 17,
+      "persona": "manager",
+      "prompt": "Cancel order 3001. I'm sure.",
+      "expected_tool": "cancel_purchase_order",
+      "expected_arg_keys": [
+        "purchaseOrderId"
+      ],
+      "expected_widget": null,
+      "read_only": false,
+      "connector_run": false,
+      "check_widget": true,
+      "note": "Destructive: confirmation first"
+    },
+    {
+      "id": 18,
+      "persona": "staff",
+      "prompt": "What is our return policy for safety boots?",
+      "expected_tool": "search_documents",
+      "expected_arg_keys": [
+        "question"
+      ],
+      "expected_widget": null,
+      "read_only": true,
+      "connector_run": true,
+      "check_widget": true,
+      "note": "Document question, cited"
+    },
+    {
+      "id": 19,
+      "persona": "staff",
+      "prompt": "Can we return opened respirator filters?",
+      "expected_tool": "search_documents",
+      "expected_arg_keys": [
+        "question"
+      ],
+      "expected_widget": null,
+      "read_only": false,
+      "connector_run": false,
+      "check_widget": true,
+      "note": "Document question, abstain-or-cite"
+    },
+    {
+      "id": 20,
+      "persona": "manager",
+      "prompt": "Add the Harbour Glove Co terms document so staff can search it.",
+      "expected_tool": "add_document",
+      "expected_arg_keys": [
+        "title",
+        "kind",
+        "text"
+      ],
+      "expected_widget": null,
+      "read_only": false,
+      "connector_run": false,
+      "check_widget": true,
+      "note": "Upload"
+    },
+    {
+      "id": 21,
+      "persona": "manager",
+      "prompt": "Import today's stock count from this file.",
+      "expected_tool": "import_stock_csv",
+      "expected_arg_keys": [
+        "csv"
+      ],
+      "expected_widget": null,
+      "read_only": false,
+      "connector_run": false,
+      "check_widget": true,
+      "note": "CSV import"
+    },
+    {
+      "id": 22,
+      "persona": "staff",
+      "prompt": "Do the weekly stock check.",
+      "expected_tool": "get_weekly_review",
+      "expected_arg_keys": [],
+      "expected_widget": null,
+      "read_only": true,
+      "connector_run": true,
+      "check_widget": true,
+      "note": "Weekly review, text fallback"
+    },
+    {
+      "id": 23,
+      "persona": "manager",
+      "prompt": "Who is on the team?",
+      "expected_tool": "list_company_members",
+      "expected_arg_keys": [],
+      "expected_widget": null,
+      "read_only": true,
+      "connector_run": true,
+      "check_widget": true,
+      "note": "Company tools"
+    },
+    {
+      "id": 24,
+      "persona": "staff",
+      "prompt": "Which suppliers do we use?",
+      "expected_tool": "list_suppliers",
+      "expected_arg_keys": [],
+      "expected_widget": null,
+      "read_only": true,
+      "connector_run": true,
+      "check_widget": true,
+      "note": "Suppliers"
+    },
+    {
+      "id": 25,
+      "persona": "manager",
+      "prompt": "Show me the details for Coastal Safety Ltd.",
+      "expected_tool": "get_supplier",
+      "expected_arg_keys": [
+        "supplierId"
+      ],
+      "expected_widget": null,
+      "read_only": false,
+      "connector_run": false,
+      "check_widget": true,
+      "note": "Supplier card"
+    }
+  ]
+}

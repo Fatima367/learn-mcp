@@ -1,4 +1,4 @@
-# CI for step 20. This file replaces the step 17 workflow in the repo.
+# CI for step 21. This file replaces the step 17 workflow in the repo.
 #
 # Every push:           check secrets, architecture check, tests.
 # Push to main:        deploy to STAGING, then run the evals against staging and
@@ -20,7 +20,7 @@ concurrency:
 
 defaults:
   run:
-    working-directory: step-20-billing-and-distribution
+    working-directory: step-21-capstone-mcp-app
 
 jobs:
   test:
@@ -31,14 +31,17 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: step-20-billing-and-distribution/package-lock.json
+          cache-dependency-path: step-21-capstone-mcp-app/package-lock.json
       - run: npm ci
       - name: Secret scan
         run: npm run check:secrets
       - name: Architecture check
         run: npm run check:architecture
-      - name: Tests
+      - name: Tests (Worker suite)
         run: npm test
+
+      - name: Business SQL tests (row-level security, search rules, CSV, approvals)
+        run: npm run test:stockroom-sql
 
   deploy-staging:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -55,7 +58,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: step-20-billing-and-distribution/package-lock.json
+          cache-dependency-path: step-21-capstone-mcp-app/package-lock.json
       - run: npm ci
       - name: Migrate staging database
         run: npm run migrate:staging
@@ -78,17 +81,17 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: step-20-billing-and-distribution/package-lock.json
+          cache-dependency-path: step-21-capstone-mcp-app/package-lock.json
       - run: npm ci
-      - name: Run the evals against staging
-        run: npm run evals
+      - name: Run the choice-only evaluation against staging
+        run: npm run evals:choice
       - name: Release gate (blocks on a pass-rate drop)
         run: npm run gate:evals
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: eval-results
-          path: step-20-billing-and-distribution/evals/results/
+          path: step-21-capstone-mcp-app/evals/results/
 
   deploy-production:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -107,7 +110,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: step-20-billing-and-distribution/package-lock.json
+          cache-dependency-path: step-21-capstone-mcp-app/package-lock.json
       - run: npm ci
       - name: Migrate production database
         run: npm run migrate:production
