@@ -173,7 +173,8 @@ formUp.onsubmit = function (e) {
     .then(finish).catch(function (x) { err.textContent = x.message; });
 };
 // A person who arrived from an identity provider lands back here with a
-// session; say so instead of showing an empty sign-in form again.if (!q) {
+// session; say so instead of showing an empty sign-in form again.
+if (!q) {
   fetch("/api/auth/get-session", { credentials: "include" })
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (d) {
